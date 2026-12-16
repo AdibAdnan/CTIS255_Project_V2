@@ -1,40 +1,57 @@
-# Pocket · CTIS 255
+# Pocket · Student Budget Manager
 
-Extract the entire ZIP. Open index.html in Chrome or Edge. For consistent browser storage, use VS Code Live Server or run `python -m http.server 8000` from the Pocket folder and visit http://localhost:8000. No build, installation of JavaScript packages or account is needed.
+Pocket is a CTIS 255 project built with HTML, CSS and plain JavaScript. It runs in the browser with no external libraries.
 
-Stay in the same browser profile and use the same address. Local storage belongs to that address. Opening a file directly can behave differently across browsers. Export a backup before changing browsers, moving the folder or clearing site data.
+## Open the project
+
+Open `index.html` in Chrome or Edge, keeping all the files together. For consistent browser storage, you can use VS Code Live Server or run `python -m http.server 8000` in the project folder and open http://localhost:8000.
+
+The first screen is **December 2026**. It starts with no transactions and no spending limit. You can add your own data there. Every month from January 2024 through November 2026 contains fictional student transactions and a budget. Choose September 2025 for an example of overspending.
+
+Pocket saves your changes in the current browser under `pocket.student.v2`. Opening a different address or browser gives you separate storage. This version leaves the earlier project's saved records alone. Use **Import & Export** to transfer backups between copies of this version. Export a clean backup before rehearsing so you can restore the starting data afterwards.
+
+The About section in `index.html` uses three placeholder names and example responsibilities. Update them to reflect the actual team.
 
 ## How to read the code
 
-Start with index.html. The four sections are already in the page. A button's data-page value matches a section ID. The scripts have defer, so they run in order after the HTML is parsed.
+Start with the four script tags in `index.html`. The `defer` attribute tells the browser to wait until it has read the HTML before running these scripts in order.
 
-1. **sample.js** builds 10 entries per month for 2025 and 2026. The nested loops choose the year and month. The inner add function knows the current month and builds a complete date. September has extra textbook costs. Summer replaces scholarship income with internship pay.
-2. **data.js** defines categories, validates records, reads and saves data, and calculates totals. The data object has a transactions array and a budgets object. A budget key like "2026-12" identifies one month. A transaction ID stays with a record when the list is sorted or edited.
-3. **views.js** turns data into visible elements. get finds a node by ID. element makes a new node and sets textContent, so descriptions containing HTML appear as text. replaceChildren clears the old results before showing new ones.
-4. **app.js** connects clicks, form submissions and calendar changes to the functions above. Start at the final render() call and follow the overview branch. Only the current section needs to be redrawn. Switching tabs calls render again.
-5. **style.css** uses Grid for cards, Flexbox for controls and media queries for smaller screens. The ring is a CSS conic gradient. The report columns are pairs of elements with calculated heights.
+| File | What to look for |
+| --- | --- |
+| `sample.js` | Each row is one month. The loop turns those rows into individual transactions once, on first use. |
+| `data.js` | The categories, validation rules, storage functions and calculations live here. |
+| `views.js` | These functions put values on the page and build table rows, progress bars and charts. |
+| `app.js` | Start with the last line, `render()`. Then follow the click and form handlers to see when the screen changes. |
+| `style.css` | Grid places the cards, Flexbox aligns controls, and media queries change the arrangement on smaller screens. |
 
-## Follow one transaction
+### Follow one expense from the form to the screen
 
-Select December 2026 in the original data. Income is $1,150, expenses are $995 and the balance is $155. The $1,000 spending limit leaves $5.
+1. Set December's limit to $500. Add $600 of Family Support as income, then $120 for Pharmacy under Health.
+2. In `app.js`, `form.onsubmit` stops the usual page reload. It reads the form and converts $120 into 12000 cents. Integer cents let us add values like $0.10 and $0.20 exactly.
+3. The new item goes into a copy of the transactions array. When editing, the code finds the original item by ID. A row number could point to the wrong transaction after sorting or filtering.
+4. `save()` validates the proposed data, turns it into a JSON string and writes it to localStorage. The app updates its working data only after that write succeeds.
+5. `render()` asks `transactionsFor("2026-12")` for dates beginning with that month. `calculateTotals()` adds income and expenses separately and keeps a running expense total for each category.
+6. `showSummary()` displays **$480** because $600 − $120 = $480. `showBudget()` displays **$380 left** because $500 − $120 = $380. The bar fills to 24%. Health accounts for 100% of expenses so far.
 
-Add a $12.50 Food expense called Lunch. The form's submit handler stops the browser from reloading. cents converts the amount to 1250. The handler copies the array and adds a record. saveData validates it and writes a JSON string to localStorage before updating data and calling render.
+### Rehearse the demo
 
-transactionsFor selects dates starting with "2026-12". summarize loops over them once, adding income and expenses separately. It also adds each expense to its category. Expenses become $1,007.50 and balance becomes $142.50. The budget warning shows $7.50 over. The bar stops at 100% while the text shows actual usage.
+Continue from the example above. Enter these December expenses in order.
 
-Food now accounts for $275.50 divided by $1,007.50, or about 27.3%. showDistribution places each slice after the last one. Rounded percentages may total slightly above or below 100%.
+| Description | Category | Amount |
+| --- | --- | ---: |
+| Course Material and Printing | Education | $30 |
+| Groceries | Food | $200 |
+| Student Transit Pass | Transportation | $50 |
+| Personal Care | Health | $150 |
 
-## Practice for the demonstration
+- **Overview** should show $550 spent, 110% used and $50 over budget. The progress bar stops at 100% while the label shows the actual percentage.
+- **Transaction history** lets you filter Health, sort by amount and search for Pharmacy. Edit an amount, change it back, then delete Personal Care. Clear the filters to see all five remaining transactions. Reload to verify persistence.
+- **Overview** should now show a $200 balance and $100 left in the budget. Food represents half the $400 in expenses.
+- **Reports** should show 2026 income of $12,205, expenses of $9,535 and a $2,670 net balance. Average expenses are $794.58 across all 12 months. September has the highest expenses at $1,167. Hover over a month or use Tab to inspect its totals. Expand the table below the charts for exact figures.
+- **Import & Export** lets you restore the clean backup. Parsing confirms that the file contains JSON. Validation checks the dates, amount ranges, unique IDs, category choices and budget keys. Only confirming the replacement saves the imported data.
 
-- Export the original data first. Search for Lunch in Transactions, filter by Expense and Food, and change the sort order. Filtering creates a new array, so sorting it leaves storage order alone.
-- Edit Lunch to $3. The same form uses editingId and findIndex to replace one record. Reload to check persistence. Delete Lunch and confirm. filter keeps all other IDs.
-- Change the monthly limit, switch months and come back. Explain why balance uses income minus expenses while remaining budget uses limit minus expenses.
-- Open Reports and compare 2025 and 2026. showReport calculates 12 rows. Both bar series share the largest monthly value as their scale. Annual expenses divided by 12 include empty months. The first month wins a tie for highest expenses. A year with no expenses shows None.
-- Try an invalid JSON file. Then select the original backup, cancel once and finally confirm. JSON.parse checks syntax. validData checks structure, dates, positive integer cents, categories, descriptions, budgets and unique IDs. Restoring replaces all months. Only import trusted Pocket backups.
-- For a 15-minute session, practice a short tour, then leave time for code questions. Each teammate should be able to trace any of these actions independently.
+### How the charts work
 
-## Limits and submission
+The monthly bar chart divides every value by the largest income or expense in the year. This keeps both series on one scale. If all values are zero, the bars stay hidden.
 
-Amounts use USD with at most two decimal places. The examples are fictional and load only when there is no stored dataset. The app has no cloud sync or automatic recovery after browser data is cleared. Use one tab at a time to avoid overwriting changes.
-
-Rename the ZIP to Name_Surname.zip using the submitting student's name. The course brief calls for a three-person team and prohibits AI use during evaluation.
+The pie chart divides each category amount by total annual expenses. Each slice starts where the last slice ended. CSS draws the slices with a conic gradient. A year without expenses displays an empty message instead of dividing by zero.

@@ -1,178 +1,175 @@
-// Navigation and calendar
-const titles = {
-  overview: "Monthly overview", history: "Transactions",
-  reports: "Annual report", backup: "Import & export"
+// Each navigation button has a data-page matching a section in index.html.
+const headings = {
+  overview: ["Make room for what matters.", "Keep track of your spending. Stay on top of your student life."],
+  history: ["Your money, transaction by transaction.", "Search, filter, and manage the transactions for your selected month."],
+  reports: ["A year in perspective.", "See your monthly patterns and the bigger picture for your selected year."],
+  backup: ["Your data, in your hands.", "Download a backup or restore your transactions and budgets."],
+  about: ["A little about Pocket.", "Meet the team and explore how the project came together."]
 };
+
 let page = "overview";
-const today = new Date();
-const localDate = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0")
-  + "-" + String(today.getDate()).padStart(2, "0");
-const monthInput = get("month");
-const yearInput = get("year");
-monthInput.value = localDate.slice(0, 7);
-if (!transactionsFor(monthInput.value).length && data.transactions.length) {
-  monthInput.value = [...data.transactions].sort(newest)[0].date.slice(0, 7);
-}
-yearInput.value = monthInput.value.slice(0, 4);
+let month = get("month").value;
+let year = get("year").value;
 
 function render() {
-  get("title").textContent = titles[page];
-  for (const section of document.querySelectorAll("section")) {
+  get("title").textContent = headings[page][0];
+  get("subtitle").textContent = headings[page][1];
+  for (const button of document.querySelectorAll("nav button")) {
+    if (button.dataset.page === page) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+  for (const section of document.querySelectorAll("main section")) {
     section.hidden = section.id !== page;
   }
-  for (const button of document.querySelectorAll("nav button")) {
-    button.classList.toggle("active", button.dataset.page === page);
-  }
-  get("calendar").hidden = page === "backup";
-  monthInput.hidden = page === "reports";
-  yearInput.hidden = page !== "reports";
+
+  get("monthPicker").hidden = page !== "overview" && page !== "history";
+  get("yearPicker").hidden = page !== "reports";
+  get("month").value = month;
+  get("year").value = year;
+  get("add").hidden = page === "about";
   get("summary").hidden = page !== "overview" && page !== "reports";
 
-  if (page === "history") showHistory();
   if (page === "overview") {
-    const items = transactionsFor(monthInput.value);
-    const totals = summarize(items);
-    showSummary(totals);
-    showBudget(totals.expenses);
-    showDistribution(get("breakdown"), totals);
-    showTransactions(get("recent"), items.sort(newest).slice(0, 4), false);
+    const totals = calculateTotals(transactionsFor(month));
+    showSummary(totals, false);
+    showBudget(month, totals.expenses);
+    showBreakdown(totals);
   }
-  if (page === "reports") {
-    const year = yearInput.value.padStart(4, "0");
-    const annual = summarize(transactionsFor(year));
-    showSummary(annual);
-    showReport(year, annual);
-  }
+  if (page === "history") showHistory(month);
+  if (page === "reports") showReport(year);
 }
 
 for (const button of document.querySelectorAll("nav button")) {
   button.onclick = () => {
     page = button.dataset.page;
+    window.scrollTo(0, 0);
     render();
   };
 }
-get("all").onclick = () => {
-  get("filters").reset();
-  page = "history";
+
+get("month").onchange = () => {
+  if (validMonth(get("month").value)) {
+    month = get("month").value;
+    year = month.slice(0, 4);
+  }
   render();
 };
 
-let lastMonth = monthInput.value;
-function changePeriod() {
-  if (page === "reports") {
-    if (!yearInput.value || !yearInput.checkValidity()) yearInput.value = lastMonth.slice(0, 4);
-    monthInput.value = yearInput.value.padStart(4, "0") + lastMonth.slice(4);
+// Exploring a report year leaves the selected overview month unchanged.
+get("year").oninput = () => {
+  if (get("year").checkValidity()) {
+    year = String(get("year").valueAsNumber).padStart(4, "0");
+    showReport(year);
   }
-  if (!validMonth(monthInput.value)) monthInput.value = lastMonth;
-  lastMonth = monthInput.value;
-  yearInput.value = lastMonth.slice(0, 4);
-  render();
-}
-monthInput.onchange = yearInput.onchange = changePeriod;
-function movePeriod(direction) {
-  const input = page === "reports" ? yearInput : monthInput;
-  input.stepUp(direction);
-  changePeriod();
-}
-get("prev").onclick = () => movePeriod(-1);
-get("next").onclick = () => movePeriod(1);
+};
+get("year").onchange = () => get("year").value = year;
 
-function fillCategories(select, type, filter) {
+// Monthly spending limit
+function readCents(id) {
+  return Math.round(get(id).valueAsNumber * 100);
+}
+
+get("limitForm").onsubmit = event => {
+  event.preventDefault();
+  const budgets = { ...data.budgets };
+  budgets[month] = readCents("limit");
+  if (save({ transactions: data.transactions, budgets })) render();
+};
+
+get("remove").onclick = () => {
+  const budgets = { ...data.budgets };
+  delete budgets[month];
+  if (save({ transactions: data.transactions, budgets })) render();
+};
+
+// History filters and the editor use the same category lists.
+function fillCategories(select, type) {
   select.replaceChildren();
-  if (filter) select.add(new Option("All categories", ""));
+  if (select.id === "categoryFilter") select.add(new Option("All categories", ""));
   const names = type ? categories[type] : categories.Income.concat(categories.Expense);
   for (const name of names) select.add(new Option(name));
 }
-fillCategories(get("group"), "", true);
+
+fillCategories(get("categoryFilter"), "");
 get("filters").oninput = event => {
-  if (event.target === get("kind")) fillCategories(get("group"), get("kind").value, true);
-  showHistory();
-};
-get("filters").onsubmit = event => event.preventDefault();
-get("filters").onreset = () => {
-  fillCategories(get("group"), "", true);
-  // The reset event happens before the browser clears the inputs.
-  setTimeout(showHistory, 0);
+  if (event.target.id === "typeFilter") {
+    fillCategories(get("categoryFilter"), event.target.value);
+  }
+  showHistory(month);
 };
 
-// Monthly limits
-function cents(id) {
-  return Math.round(Number(get(id).value) * 100);
-}
-get("budget").onsubmit = event => {
-  event.preventDefault();
-  const budgets = { ...data.budgets };
-  budgets[monthInput.value] = cents("limit");
-  saveData({ ...data, budgets });
-};
-get("remove").onclick = () => {
-  const budgets = { ...data.budgets };
-  delete budgets[monthInput.value];
-  saveData({ ...data, budgets });
-};
-
-// The same dialog handles new and existing transactions.
+// One form handles both adding and editing. A null ID means a new entry.
+const form = get("entry");
+const typeChoice = form.elements.type;
 let editingId = null;
+
+function defaultDate() {
+  let period = month;
+  if (page === "reports") period = year + month.slice(4);
+  const now = new Date();
+  const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0")
+    + "-" + String(now.getDate()).padStart(2, "0");
+  return today.startsWith(period) ? today : period + "-01";
+}
+
 function openEditor(item) {
   editingId = item ? item.id : null;
-  get("action").textContent = item ? "Edit transaction" : "Add transaction";
-  get("type").value = item ? item.type : "Expense";
-  fillCategories(get("category"), get("type").value, false);
+  get("editorTitle").textContent = item ? "Edit transaction" : "Add a transaction";
+  get("submitEntry").textContent = item ? "Save changes" : "Add transaction";
+  typeChoice.value = item ? item.type : "Expense";
+  fillCategories(get("category"), typeChoice.value);
   if (item) get("category").value = item.category;
   get("amount").value = item ? (item.amount / 100).toFixed(2) : "";
   get("description").value = item ? item.description : "";
-  const defaultDate = localDate.startsWith(monthInput.value) ? localDate : monthInput.value + "-01";
-  get("date").value = item ? item.date : defaultDate;
+  get("date").value = item ? item.date : defaultDate();
   get("editor").showModal();
 }
-get("type").onchange = () => fillCategories(get("category"), get("type").value, false);
+
+get("types").onchange = () => fillCategories(get("category"), typeChoice.value);
 get("add").onclick = () => openEditor();
-get("close").onclick = () => get("editor").close();
+get("close").onclick = get("cancel").onclick = () => get("editor").close();
 
-get("entry").onsubmit = event => {
+form.onsubmit = event => {
   event.preventDefault();
-  const transactions = [...data.transactions];
-  // Reuse an available ID even if earlier transactions were deleted.
-  const ids = new Set(transactions.map(item => item.id));
-  let nextId = transactions.length + 1;
-  while (ids.has(nextId)) nextId++;
-
   const item = {
-    id: editingId || nextId,
-    type: get("type").value,
+    id: editingId || Date.now(),
+    type: typeChoice.value,
+    amount: readCents("amount"),
     category: get("category").value,
-    amount: cents("amount"),
     date: get("date").value,
     description: get("description").value.trim()
   };
-  if (editingId) {
+
+  const transactions = data.transactions.slice();
+  if (editingId === null) {
+    transactions.push(item);
+  } else {
+    // Use the ID because the visible rows may have been filtered or sorted.
     const index = transactions.findIndex(old => old.id === editingId);
     transactions[index] = item;
-  } else {
-    transactions.push(item);
   }
-  if (saveData({ ...data, transactions })) {
+
+  if (save({ transactions, budgets: data.budgets })) {
     get("editor").close();
-    monthInput.value = item.date.slice(0, 7);
-    yearInput.value = item.date.slice(0, 4);
-    if (page === "history") get("filters").reset();
+    month = item.date.slice(0, 7);
+    year = item.date.slice(0, 4);
     if (page === "backup") page = "overview";
-    changePeriod();
+    render();
   }
 };
 
-function deleteItem(item) {
+function deleteTransaction(item) {
   if (!confirm('Delete "' + item.description + '"?')) return;
   const transactions = data.transactions.filter(old => old.id !== item.id);
-  saveData({ ...data, transactions });
+  if (save({ transactions, budgets: data.budgets })) render();
 }
 
-// Backup files contain exactly the same data as localStorage.
+// Backup and restore
 get("download").onclick = () => {
-  const file = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const link = element("a");
+  const file = new Blob([JSON.stringify(data)], { type: "application/json" });
+  const link = make("a");
   link.href = URL.createObjectURL(file);
-  link.download = "pocket-backup.json";
+  link.download = "pocket-backup-" + new Date().toISOString().slice(0, 10) + ".json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
@@ -182,18 +179,34 @@ get("file").onchange = async event => {
   if (!file) return;
   event.target.value = "";
   const message = get("message");
-  message.textContent = "";
+  if (file.size > 5 * 1024 * 1024) {
+    message.textContent = "Choose a backup up to 5 MB.";
+    return;
+  }
+
+  let backup;
   try {
-    const backup = JSON.parse(await file.text());
-    if (!validData(backup)) throw new Error("Invalid backup");
-    if (!confirm("Replace all data with " + backup.transactions.length + " transactions and "
-        + Object.keys(backup.budgets).length + " budgets?")) {
-      message.textContent = "Import canceled.";
-      return;
-    }
-    if (saveData(backup)) message.textContent = "Backup restored.";
+    backup = JSON.parse(await file.text());
   } catch {
-    message.textContent = "Invalid Pocket backup. Check the file format and values.";
+    message.textContent = "Could not read this file as JSON.";
+    return;
+  }
+  if (!validData(backup)) {
+    message.textContent = "Invalid Pocket backup. No data was changed.";
+    return;
+  }
+
+  const count = backup.transactions.length;
+  const limits = Object.keys(backup.budgets).length;
+  if (!confirm("Replace all current data with " + count + " transactions and " + limits + " monthly budgets?")) {
+    message.textContent = "Import canceled. No data was changed.";
+    return;
+  }
+  if (save(backup)) {
+    message.textContent = "Backup restored. All transactions and budgets were replaced and saved in this browser.";
+    render();
+  } else {
+    message.textContent = "Restore failed. No data was changed.";
   }
 };
 

@@ -1,9 +1,9 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pocket | Student Budget Manager</title>
+  <title>Pocket • Student Budget Manager</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="sample.js"></script>
   <script defer src="data.js"></script>
@@ -11,95 +11,257 @@
   <script defer src="app.js"></script>
 </head>
 <body>
-<header>
-  <div class="wrap line">
-    <strong class="logo"><span>◩</span> Pocket</strong>
+  <header class="row">
+    <div>
+      <p class="eyebrow">A little planning goes a long way</p>
+      <h1 id="title">Make room for what matters.</h1>
+      <p id="subtitle">Keep track of your spending. Stay on top of your student life.</p>
+    </div>
+    <label id="monthPicker">Your month
+      <input id="month" type="month" placeholder="YYYY-MM" value="2026-12" min="0001-01" max="9999-12" required>
+    </label>
+    <label id="yearPicker" hidden>Report year
+      <input id="year" type="number" value="2026" min="1" max="9999" required>
+    </label>
+  </header>
+
+  <div class="toolbar row">
     <nav>
       <button data-page="overview">Overview</button>
-      <button data-page="history">Transactions</button>
+      <button data-page="history">Transaction history</button>
       <button data-page="reports">Reports</button>
-      <button data-page="backup">Import &amp; export</button>
+      <button data-page="backup">Import &amp; Export</button>
+      <button data-page="about">About</button>
     </nav>
-    <button class="primary" id="add">＋ Add transaction</button>
+    <button id="add">+ Add a transaction</button>
   </div>
-</header>
-<main class="wrap">
-  <div class="line heading">
-    <h1 id="title">Monthly overview</h1>
-    <div id="calendar" class="line">
-      <button id="prev" aria-label="Previous period">‹</button>
-      <input type="month" id="month" aria-label="Selected month" min="0001-01" max="9999-12">
-      <input type="number" id="year" aria-label="Report year" min="1" max="9999" hidden>
-      <button id="next" aria-label="Next period">›</button>
-    </div>
-  </div>
-  <div id="summary" class="grid"></div>
-  <section id="overview">
-    <div class="columns">
+
+  <main>
+    <!-- Overview and Reports share these three cards. -->
+    <div id="summary">
+      <article class="balance">
+        <div id="balanceLabel"></div>
+        <strong id="balance"></strong>
+        <small id="balanceNote"></small>
+      </article>
       <article>
-        <div class="line"><h2>Monthly budget</h2><b id="status"></b></div>
-        <p id="spent"></p>
-        <progress id="usage" max="100" aria-label="Budget used"></progress>
-        <div id="remaining"></div>
-        <form id="budget">
-          <label>Spending limit ($)
-            <input id="limit" type="number" min=".01" max="999999999" step=".01" required>
+        <div id="incomeLabel"></div>
+        <strong id="income"></strong>
+        <small id="incomeNote"></small>
+      </article>
+      <article>
+        <div id="expenseLabel"></div>
+        <strong id="expense"></strong>
+        <small id="expenseNote"></small>
+      </article>
+    </div>
+
+    <section id="overview" class="split">
+      <article id="budget">
+        <div class="row">
+          <div>
+            <p class="eyebrow">Plan ahead</p>
+            <h2>Monthly budget</h2>
+          </div>
+          <span id="status"></span>
+        </div>
+        <div class="row spending">
+          <div><strong id="spent"></strong> spent this month</div>
+          <span id="remaining"></span>
+        </div>
+        <div class="track"><div id="progress"></div></div>
+        <div class="row">
+          <small id="usage"></small>
+          <small id="limitText"></small>
+        </div>
+        <form id="limitForm" class="row">
+          <label>Monthly spending limit ($)
+            <input id="limit" type="number" placeholder="e.g. 800.00" min="0.01" max="999999999" step="0.01" required>
           </label>
-          <button class="primary">Save limit</button>
-          <button type="button" id="remove">Remove</button>
+          <button class="light">Save limit</button>
+          <button id="remove" type="button" class="link">Remove</button>
         </form>
       </article>
-      <article><h2>Spending by category</h2><div id="breakdown"></div></article>
-    </div>
-    <article>
-      <div class="line"><h2>Recent transactions</h2><button id="all">View all →</button></div>
-      <div id="recent"></div>
-    </article>
-  </section>
-  <section id="history" hidden>
-    <article>
-      <form id="filters">
-        <label>Description<input id="search" type="search" placeholder="Search transactions"></label>
-        <label>Type<select id="kind"><option value="">All types</option><option>Income</option><option>Expense</option></select></label>
-        <label>Category<select id="group"></select></label>
-        <label>Sort by<select id="sort"><option>Newest first</option><option>Oldest first</option><option>Highest amount</option><option>Lowest amount</option></select></label>
-        <button type="reset">Reset</button>
-      </form>
-      <p id="count"></p><div id="results"></div>
-    </article>
-  </section>
-  <section id="reports" hidden>
-    <div class="columns">
+      <div>
+        <article>
+          <p class="eyebrow">Where it goes</p>
+          <h2>Spending breakdown</h2>
+          <div id="breakdown"></div>
+          <small>Share of total expenses for the selected month.</small>
+        </article>
+        <aside><span class="star" aria-hidden="true"></span>
+          <small>A budget is a plan for your life.<br><b>Leave a little room for the good stuff.</b></small>
+        </aside>
+      </div>
+    </section>
+
+    <section id="history" hidden>
       <article>
-        <h2>Monthly comparison</h2>
-        <p><i></i>Income &nbsp; <i class="orange"></i>Expenses</p>
-        <div id="chart"></div>
+        <div class="row">
+          <div>
+            <p class="eyebrow">The everyday details</p>
+            <h2>Your transactions</h2>
+          </div>
+          <small id="count" aria-live="polite"></small>
+        </div>
+        <div id="filters">
+          <input id="search" type="search" placeholder="Search by description..." aria-label="Search by description">
+          <label>Type
+            <select id="typeFilter">
+              <option value="">All types</option>
+              <option>Income</option>
+              <option>Expense</option>
+            </select>
+          </label>
+          <label>Category<select id="categoryFilter"></select></label>
+          <label>Sort by
+            <select id="sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="high">Highest amount</option>
+              <option value="low">Lowest amount</option>
+            </select>
+          </label>
+        </div>
+        <table>
+          <thead><tr><th>Description / category</th><th>Date</th><th>Amount</th><th>Actions</th></tr></thead>
+          <tbody id="transactions"></tbody>
+        </table>
+        <p id="noResults">No transactions found.</p>
+        <small>History follows your selected month. Search and filters only change this list.</small>
       </article>
-      <article><h2>Annual spending</h2><div id="annual"></div></article>
+    </section>
+
+    <section id="reports" hidden>
+      <div class="pair">
+        <article>
+          <h2>Average monthly expenses</h2>
+          <strong id="average"></strong>
+          <p>Annual expenses divided by all 12 months.</p>
+        </article>
+        <article>
+          <h2>Highest spending month</h2>
+          <strong id="peak"></strong>
+          <p id="peakNote"></p>
+        </article>
+      </div>
+      <div class="split">
+        <article>
+          <p class="eyebrow">Month by month</p>
+          <h2>Monthly income &amp; expenses</h2>
+          <div class="key"><i></i>Income <i class="red"></i>Expenses</div>
+          <small id="scale"></small>
+          <div id="chart"></div>
+          <small id="chartNote" aria-live="polite"></small>
+        </article>
+        <article>
+          <p class="eyebrow">The bigger picture</p>
+          <h2>Annual expense distribution</h2>
+          <div class="row" id="distribution">
+            <div id="pie"></div>
+            <div id="legend"></div>
+          </div>
+          <small>Share of annual expenses by category.</small>
+        </article>
+      </div>
+      <details>
+        <summary>Monthly income, expenses and net balance</summary>
+        <table>
+          <thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Balance</th></tr></thead>
+          <tbody id="monthlyRows"></tbody>
+        </table>
+      </details>
+    </section>
+
+    <section id="backup" hidden>
+      <div class="pair">
+        <article>
+          <p class="eyebrow">Keep a copy</p>
+          <h2>Export your data</h2>
+          <p>Download every transaction and monthly budget as a JSON backup, across all months and years.</p>
+          <button id="download">Download JSON backup</button>
+          <small>Exporting keeps your current data in place.</small>
+        </article>
+        <article>
+          <p class="eyebrow">Restore a backup</p>
+          <h2>Import your data</h2>
+          <p>Choose a Pocket JSON backup. Review its contents before replacing your current transactions and budgets.</p>
+          <label>JSON backup file (up to 5 MB)
+            <input id="file" type="file" accept=".json,application/json">
+          </label>
+        </article>
+      </div>
+      <p role="status" id="message"></p>
+    </section>
+
+    <section id="about" hidden>
+      <p class="eyebrow">The people behind the project</p>
+      <h2>Meet the team</h2>
+      <!-- Replace the three names and adjust the roles before presenting. -->
+      <div class="team">
+        <article>
+          <img src="design.svg" alt="">
+          <h2>Team member 1</h2>
+          <b>UI &amp; Responsive Design</b>
+          <p>Page layouts, navigation, the transaction form and styles for desktop and mobile screens.</p>
+        </article>
+        <article>
+          <img src="budget.svg" alt="">
+          <h2>Team member 2</h2>
+          <b>Transactions &amp; Budget Management</b>
+          <p>Adding, editing and deleting transactions, history filters, monthly limits and budget warnings.</p>
+        </article>
+        <article>
+          <img src="reports.svg" alt="">
+          <h2>Team member 3</h2>
+          <b>Reports &amp; Data Management</b>
+          <p>Annual totals, charts, category breakdowns, browser storage and JSON backup validation.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <div class="row">
+      <div>
+        <p class="eyebrow">Every little bit counts</p>
+        <h2 id="editorTitle"></h2>
+      </div>
+      <button class="light" id="close" aria-label="Close">×</button>
     </div>
-    <article><h2>Monthly totals</h2><p id="stats"></p><div id="totals"></div></article>
-  </section>
-  <section id="backup" hidden>
-    <div class="columns">
-      <article><h2>Export your data</h2><p>Download all transactions and monthly limits from this browser.</p>
-        <button id="download" class="primary">Download JSON</button></article>
-      <article><h2>Restore a backup</h2><p>Choose a Pocket JSON file. You can review the transaction count before replacing your data.</p>
-        <input type="file" id="file" accept=".json"></article>
-    </div>
-    <p role="status" id="message"></p>
-  </section>
-  <footer>Pocket · Student Budget Manager &nbsp; / &nbsp; USD · Saved in this browser</footer>
-</main>
-<dialog id="editor">
-  <div class="line"><h2 id="action"></h2><button id="close" aria-label="Close">✕</button></div>
-  <form id="entry">
-    <label>Type<select id="type"><option>Expense</option><option>Income</option></select></label>
-    <label>Amount ($)<input id="amount" type="number" min=".01" max="999999999" step=".01" required></label>
-    <label>Category<select id="category"></select></label>
-    <label>Date<input type="date" id="date" min="0001-01-01" max="9999-12-31" required></label>
-    <label class="wide">Description<input id="description" maxlength="100" pattern=".*\S.*" required></label>
-    <button class="primary wide">Save transaction</button>
-  </form>
-</dialog>
+    <form id="entry">
+      <div id="types">
+        <label><input type="radio" name="type" value="Expense" checked>− Expense</label>
+        <label><input type="radio" name="type" value="Income">+ Income</label>
+      </div>
+      <label>Amount ($)
+        <input id="amount" type="number" min="0.01" max="999999999" step="0.01" placeholder="0.00" required autofocus>
+      </label>
+      <div class="row">
+        <label>Category<select id="category"></select></label>
+        <label>Date<input type="date" id="date" required min="0001-01-01" max="9999-12-31"></label>
+      </div>
+      <label>Description
+        <input id="description" placeholder="What was it for?" required maxlength="100" pattern=".*\S.*" title="Enter a description with at least one visible character">
+      </label>
+      <button id="submitEntry">Add transaction</button>
+      <button class="link" type="button" id="cancel">Cancel</button>
+    </form>
+    <small>Small entries. Better money habits.</small>
+  </dialog>
+
+  <!-- Copy these two action buttons into each transaction row. -->
+  <template id="buttons">
+    <button class="edit" aria-label="Edit transaction" title="Edit">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20z M15 5l4 4"/>
+      </svg>
+    </button>
+    <button class="delete" aria-label="Delete transaction" title="Delete">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 6h20 M5 6l1 15h12l1-15 M9 6V3h6v3 M10 10v7 M14 10v7"/>
+      </svg>
+    </button>
+  </template>
 </body>
 </html>

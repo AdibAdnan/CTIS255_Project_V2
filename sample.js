@@ -1,47 +1,81 @@
-// Build two complete school years of examples once, on the first visit.
-function sampleData() {
-  const data = { transactions: [], budgets: {} };
-  const extras = [
-    "Winter coat", "Lab supplies", "Train home", "Spring concert",
-    "Exam prep books", "Summer bus pass", "Outdoor cinema", "Desk lamp",
-    "Course textbooks", "Campus festival", "Running shoes", "Holiday gifts"
-  ];
-  const prices = [95, 42, 80, 35, 60, 48, 25, 55, 230, 45, 79, 110];
+// One row per month, starting in January 2024 and ending in November 2026.
+// Dollar amounts: job pay, rent, food, education, transport, fun, health, other.
+const examples = [
+  // 2024
+  [ 75, 320, 140,  28,  40,  32,  25,  24],
+  [ 90, 320, 146,  50,  40,  35,  14,  23],
+  [ 95, 320, 133,  36,  40,  54,  25,  18],
+  [ 80, 320, 155,  22,  55,  42,  15,  19],
+  [120, 320, 150,  85,  40,  65,  22,  16],
+  [235, 320, 174,  12,  55,  75,  20,  24],
+  [350, 320, 202,  45, 105, 100,  48,  40],
+  [250, 320, 160,  15,  80,  88,  17,  28],
+  [ 45, 320, 177, 245,  65,  65,  44,  32],
+  [ 80, 320, 148,  62,  40,  53,  25,  20],
+  [105, 320, 158,  42,  40,  55,  32,  17],
+  [165, 320, 173,  52,  65,  86,  35,  39],
+  // 2025
+  [ 65, 350, 147,  35,  47,  45,  20,  16],
+  [ 85, 350, 150,  50,  45,  55,  18,  22],
+  [ 45, 350, 164,  36,  45,  45,  16,  24],
+  [105, 350, 138,  26,  50,  54,  24,  18],
+  [130, 350, 160,  92,  45,  65,  23,  30],
+  [335, 350, 155,  15,  60,  60,  12,  23],
+  [240, 350, 210,  78, 120, 118,  74,  45],
+  [210, 350, 175,  20,  85,  72,   0,  23],
+  [ 50, 350, 177, 270,  65,  67,  55,  35],
+  [ 90, 350, 180,  55,  45,  60,  27,  23],
+  [120, 350, 165,  50,  45,  49,  30,  21],
+  [230, 350, 187,  68,  65,  80,  41,  43],
+  // 2026
+  [175, 390, 160,  45,  47,  29,  25,  29],
+  [195, 390, 175,  60,  50,  40,  20,  20],
+  [160, 390, 180,  42,  50,  42,  15,  21],
+  [215, 390, 162,  30,  65,  36,  20,  17],
+  [240, 390, 190,  95,  50,  35,  30,  20],
+  [495, 390, 170,  20,  90,  55,   0,  10],
+  [360, 390, 245, 120, 165,  95,  65,  40],
+  [340, 390, 178,  25,  90,  66,   0,  26],
+  [170, 390, 190, 345,  70,  42,  80,  50],
+  [205, 390, 180,  62,  50,  35,  38,  35],
+  [250, 390, 182,  70,  50,  37,  35,  34],
+];
 
-  for (const year of [2025, 2026]) {
-    for (let m = 0; m < 12; m++) {
-      const month = year + "-" + String(m + 1).padStart(2, "0");
-      const summer = m >= 5 && m <= 7;
-      const rent = year === 2025 ? 450 : 485;
-      data.budgets[month] = (summer ? 850 : 1000) * 100;
+function createSampleData() {
+  const transactions = [];
+  const budgets = {};
 
-      function add(day, type, category, description, dollars) {
-        data.transactions.push({
-          id: data.transactions.length + 1,
-          date: month + "-" + day, type, category, description,
-          amount: dollars * 100
-        });
-      }
+  examples.forEach((row, index) => {
+    const year = 2024 + Math.floor(index / 12);
+    const month = String(index % 12 + 1).padStart(2, "0");
+    const period = year + "-" + month;
+    const [pay, rent, food, study, travel, fun, health, other] = row;
 
-      add("01", "Income", "Family Support", "Monthly allowance", 550);
-      add("02", "Expense", "Housing", "Shared apartment rent", rent);
-      add("03", "Expense", "Transportation", "Student transit card", 35);
-      add("05", "Expense", "Food", "Groceries", 85 + (m * 7) % 30);
-      if (summer) {
-        add("08", "Income", "Salary", "Summer internship", 800);
-      } else {
-        add("08", "Income", "Scholarship", "University grant", 600);
-      }
-      add("12", "Expense", "Entertainment", "Movie night", 16 + m);
-      add("16", "Expense", "Food", "Campus meals", summer ? 48 : 108);
-      add("20", "Expense", "Housing", "Utilities", 45 + Math.abs(6 - m) * 6);
-      add("24", "Expense", "Food", "Weekend market", 42 + m);
-      let category = "Shopping";
-      if ([1, 4, 8].includes(m)) category = "Education";
-      if ([2, 5].includes(m)) category = "Transportation";
-      if ([3, 6, 9].includes(m)) category = "Entertainment";
-      add("26", "Expense", category, extras[m], prices[m]);
+    budgets[period] = (rent + 450) * 100;
+
+    // The app stores cents. Only the example rows above use whole dollars.
+    function add(day, type, category, description, dollars) {
+      if (dollars === 0) return;
+      transactions.push({
+        id: transactions.length + 1,
+        date: period + "-" + day,
+        type, category, description,
+        amount: dollars * 100
+      });
     }
-  }
-  return data;
+
+    add("01", "Income", "Family Support", "Monthly family support", 500);
+    add("02", "Income", "Scholarship", "University scholarship", 300);
+    add("03", "Expense", "Housing", "Shared apartment rent", rent);
+    add("04", "Expense", "Transportation", travel > 80 ? "Train home and transit pass" : "Student transit pass", travel);
+    add("06", "Expense", "Food", "Groceries", food - 60);
+    add("08", "Expense", "Education", study > 150 ? "Semester textbooks" : "Printing and study materials", study);
+    add("12", "Expense", "Health", "Pharmacy and personal care", health);
+    add("15", "Income", "Part-time Job", "Campus café shifts", pay);
+    add("18", "Expense", "Food", "Dining hall card", 60);
+    add("21", "Expense", "Entertainment", fun > 70 ? "Concert tickets" : "Movie nights", fun);
+    add("24", "Expense", "Other expense", "Laundry and supplies", other);
+  });
+
+  return { transactions, budgets };
 }

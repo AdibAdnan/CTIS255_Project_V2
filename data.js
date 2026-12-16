@@ -1,108 +1,109 @@
-// Every money value in storage is an integer number of cents.
+// Money is stored as integer cents so that addition and subtraction are exact.
 const categories = {
-  Income: ["Scholarship", "Family Support", "Salary", "Other Income"],
-  Expense: ["Housing", "Food", "Transportation", "Education", "Entertainment",
-            "Shopping", "Health", "Other Expense"]
+  Income: ["Scholarship", "Family Support", "Part-time Job", "Other income"],
+  Expense: ["Food", "Transportation", "Education", "Entertainment", "Housing", "Health", "Other expense"]
 };
-const storageKey = "pocket.student.v1";
 
-function validMonth(value) {
-  return typeof value === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
-    && !value.startsWith("0000");
+function validAmount(cents) {
+  return Number.isSafeInteger(cents) && cents > 0 && cents <= 99999999900;
 }
 
-function validDate(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  if (!validMonth(value.slice(0, 7))) return false;
-  // A date such as February 30 rolls into March. Compare it back to the input.
-  const date = new Date(value);
-  return !isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+function validMonth(month) {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && !month.startsWith("0000");
 }
 
-function validMoney(value) {
-  return Number.isSafeInteger(value) && value > 0 && value <= 99999999900;
-}
-
-function validTransaction(item) {
-  return item && Number.isSafeInteger(item.id) && item.id > 0
-    && (item.type === "Income" || item.type === "Expense")
-    && categories[item.type].includes(item.category)
-    && validDate(item.date) && validMoney(item.amount)
-    && typeof item.description === "string" && item.description.trim().length > 0
-    && item.description.length <= 100;
+function validDate(date) {
+  if (typeof date !== "string" || !/^\d{4}-\d\d-\d\d$/.test(date)) return false;
+  if (!validMonth(date.slice(0, 7))) return false;
+  // JavaScript can turn February 30 into a March date. Check the result.
+  const parsed = new Date(date);
+  return !isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
 }
 
 function validData(data) {
   if (!data || !Array.isArray(data.transactions)) return false;
   if (!data.budgets || typeof data.budgets !== "object" || Array.isArray(data.budgets)) return false;
 
-  const ids = new Set();
-  let total = 0;
-  for (const item of data.transactions) {
-    if (!validTransaction(item) || ids.has(item.id)) return false;
-    ids.add(item.id);
-    total += item.amount;
-  }
-  if (!Number.isSafeInteger(total)) return false;
   for (const [month, limit] of Object.entries(data.budgets)) {
-    if (!validMonth(month) || !validMoney(limit)) return false;
+    if (!validMonth(month) || !validAmount(limit)) return false;
+  }
+
+  const ids = new Set();
+  for (const item of data.transactions) {
+    if (!item || !Number.isSafeInteger(item.id) || item.id < 1 || ids.has(item.id)) return false;
+    ids.add(item.id);
+    if (item.type !== "Income" && item.type !== "Expense") return false;
+    if (!categories[item.type].includes(item.category)) return false;
+    if (!validDate(item.date) || !validAmount(item.amount)) return false;
+    if (typeof item.description !== "string" || !item.description.trim() || item.description.length > 100) return false;
   }
   return true;
 }
+
+// Keep the previous project's storage untouched.
+const storageKey = "pocket.student.v2";
 
 function loadData() {
   try {
     const saved = localStorage.getItem(storageKey);
     if (saved === null) {
-      const examples = sampleData();
-      localStorage.setItem(storageKey, JSON.stringify(examples));
-      return examples;
+      const sample = createSampleData();
+      localStorage.setItem(storageKey, JSON.stringify(sample));
+      return sample;
     }
-    const parsed = JSON.parse(saved);
-    if (validData(parsed)) return parsed;
+    const savedData = JSON.parse(saved);
+    if (validData(savedData)) return savedData;
   } catch (error) {
     console.error(error);
   }
-  alert("Cannot load saved data. Check browser storage or restore a backup before making changes.");
+  alert("Could not read Pocket data. Check browser storage or restore a backup before editing.");
   return { transactions: [], budgets: {} };
 }
 
 let data = loadData();
 
-// Save first so the page never claims an unsuccessful change was saved.
-function saveData(updated) {
-  if (!validData(updated)) {
-    alert("Check the transaction details and budget amounts.");
+// Each action prepares a new list or budget. Only use it if saving succeeds.
+function save(newData) {
+  if (!validData(newData)) {
+    alert("Check the transaction and budget values.");
     return false;
   }
   try {
-    localStorage.setItem(storageKey, JSON.stringify(updated));
+    localStorage.setItem(storageKey, JSON.stringify(newData));
   } catch {
-    alert("Could not save. Check available browser storage.");
+    alert("Saving failed. Check your browser's local storage settings and free space.");
     return false;
   }
-  data = updated;
-  render();
+  data = newData;
   return true;
 }
 
-// Both "2026" and "2026-09" are prefixes of "2026-09-12".
+// ISO dates let us select a month ("2026-09") or a year ("2026") the same way.
 function transactionsFor(period) {
   return data.transactions.filter(item => item.date.startsWith(period));
 }
 
-function summarize(items) {
+function calculateTotals(items) {
   let income = 0;
   let expenses = 0;
+  let incomeCount = 0;
   const byCategory = {};
+
   for (const item of items) {
     if (item.type === "Income") {
       income += item.amount;
+      incomeCount++;
     } else {
       expenses += item.amount;
-      const previous = byCategory[item.category] || 0;
-      byCategory[item.category] = previous + item.amount;
+      const name = item.category;
+      if (!byCategory[name]) byCategory[name] = 0;
+      byCategory[name] += item.amount;
     }
   }
-  return { income, expenses, balance: income - expenses, byCategory };
+
+  return {
+    income, expenses, incomeCount, byCategory,
+    expenseCount: items.length - incomeCount,
+    balance: income - expenses
+  };
 }
