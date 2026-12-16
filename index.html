@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket | Student Budget Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="sample.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="views.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap line">
+    <strong class="logo"><span>◩</span> Pocket</strong>
+    <nav>
+      <button data-page="overview">Overview</button>
+      <button data-page="history">Transactions</button>
+      <button data-page="reports">Reports</button>
+      <button data-page="backup">Import &amp; export</button>
+    </nav>
+    <button class="primary" id="add">＋ Add transaction</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="line heading">
+    <h1 id="title">Monthly overview</h1>
+    <div id="calendar" class="line">
+      <button id="prev" aria-label="Previous period">‹</button>
+      <input type="month" id="month" aria-label="Selected month" min="0001-01" max="9999-12">
+      <input type="number" id="year" aria-label="Report year" min="1" max="9999" hidden>
+      <button id="next" aria-label="Next period">›</button>
+    </div>
+  </div>
+  <div id="summary" class="grid"></div>
+  <section id="overview">
+    <div class="columns">
+      <article>
+        <div class="line"><h2>Monthly budget</h2><b id="status"></b></div>
+        <p id="spent"></p>
+        <progress id="usage" max="100" aria-label="Budget used"></progress>
+        <div id="remaining"></div>
+        <form id="budget">
+          <label>Spending limit ($)
+            <input id="limit" type="number" min=".01" max="999999999" step=".01" required>
+          </label>
+          <button class="primary">Save limit</button>
+          <button type="button" id="remove">Remove</button>
+        </form>
+      </article>
+      <article><h2>Spending by category</h2><div id="breakdown"></div></article>
+    </div>
+    <article>
+      <div class="line"><h2>Recent transactions</h2><button id="all">View all →</button></div>
+      <div id="recent"></div>
+    </article>
+  </section>
+  <section id="history" hidden>
+    <article>
+      <form id="filters">
+        <label>Description<input id="search" type="search" placeholder="Search transactions"></label>
+        <label>Type<select id="kind"><option value="">All types</option><option>Income</option><option>Expense</option></select></label>
+        <label>Category<select id="group"></select></label>
+        <label>Sort by<select id="sort"><option>Newest first</option><option>Oldest first</option><option>Highest amount</option><option>Lowest amount</option></select></label>
+        <button type="reset">Reset</button>
+      </form>
+      <p id="count"></p><div id="results"></div>
+    </article>
+  </section>
+  <section id="reports" hidden>
+    <div class="columns">
+      <article>
+        <h2>Monthly comparison</h2>
+        <p><i></i>Income &nbsp; <i class="orange"></i>Expenses</p>
+        <div id="chart"></div>
+      </article>
+      <article><h2>Annual spending</h2><div id="annual"></div></article>
+    </div>
+    <article><h2>Monthly totals</h2><p id="stats"></p><div id="totals"></div></article>
+  </section>
+  <section id="backup" hidden>
+    <div class="columns">
+      <article><h2>Export your data</h2><p>Download all transactions and monthly limits from this browser.</p>
+        <button id="download" class="primary">Download JSON</button></article>
+      <article><h2>Restore a backup</h2><p>Choose a Pocket JSON file. You can review the transaction count before replacing your data.</p>
+        <input type="file" id="file" accept=".json"></article>
+    </div>
+    <p role="status" id="message"></p>
+  </section>
+  <footer>Pocket · Student Budget Manager &nbsp; / &nbsp; USD · Saved in this browser</footer>
+</main>
+<dialog id="editor">
+  <div class="line"><h2 id="action"></h2><button id="close" aria-label="Close">✕</button></div>
+  <form id="entry">
+    <label>Type<select id="type"><option>Expense</option><option>Income</option></select></label>
+    <label>Amount ($)<input id="amount" type="number" min=".01" max="999999999" step=".01" required></label>
+    <label>Category<select id="category"></select></label>
+    <label>Date<input type="date" id="date" min="0001-01-01" max="9999-12-31" required></label>
+    <label class="wide">Description<input id="description" maxlength="100" pattern=".*\S.*" required></label>
+    <button class="primary wide">Save transaction</button>
+  </form>
+</dialog>
+</body>
+</html>
