@@ -93,6 +93,7 @@ function fillCategories(select, type) {
 }
 
 fillCategories(get("categoryFilter"), "");
+
 get("filters").addEventListener("input", event => {
   if (event.target.id === "typeFilter") {
     fillCategories(get("categoryFilter"), event.target.value);
