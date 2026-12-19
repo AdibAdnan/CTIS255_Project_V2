@@ -1,13 +1,6 @@
-// Helpers for finding existing HTML and creating new elements safely.
+// Helpers for finding elements and formatting amounts.
 function get(id) {
   return document.getElementById(id);
-}
-
-function make(tag, text = "", className = "") {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  node.className = className;
-  return node;
 }
 
 function money(cents) {
@@ -74,21 +67,20 @@ function categoryShares(totals) {
 
 function showBreakdown(totals) {
   const list = get("breakdown");
-  list.replaceChildren();
+  list.innerHTML = "";
   if (!totals.expenses) {
-    list.append(make("p", "Your expense categories will appear here when you add a transaction."));
+    list.innerHTML = "<p>Your expense categories will appear here when you add a transaction.</p>";
+    return;
   }
   for (const part of categoryShares(totals)) {
-    const row = make("div", "", "row");
-    const value = make("b", money(part.amount) + " ");
-    value.append(make("small", part.percent.toFixed(1) + "%"));
-    row.append(make("span", part.name), value);
-
-    const track = make("div", "", "track");
-    const bar = make("div");
-    bar.style.width = part.percent + "%";
-    track.append(bar);
-    list.append(row, track);
+    list.innerHTML += `
+      <div class="row">
+        <span>${part.name}</span>
+        <b>${money(part.amount)} <small>${part.percent.toFixed(1)}%</small></b>
+      </div>
+      <div class="track">
+        <div style="width: ${part.percent}%"></div>
+      </div>`;
   }
 }
 
@@ -112,25 +104,28 @@ function showHistory(month) {
 
   get("count").textContent = matches.length + " of " + items.length + " shown";
   get("noResults").hidden = matches.length > 0;
-  get("transactions").replaceChildren();
+  const table = get("transactions");
+  let rows = "";
   for (const item of matches) {
-    const row = get("transactions").insertRow();
-    const details = row.insertCell();
-    details.textContent = item.description;
-    details.append(make("small", item.category + " · " + item.type));
     const date = new Date(item.date + "T00:00:00");
-    row.insertCell().textContent = date.toLocaleDateString("en-US", { dateStyle: "medium" });
-
-    const amount = row.insertCell();
-    amount.className = item.type.toLowerCase();
-    amount.textContent = (item.type === "Income" ? "+" : "−") + money(item.amount);
-
-    const actions = row.insertCell();
-    actions.className = "actions";
-    actions.append(get("buttons").content.cloneNode(true));
-    actions.querySelector(".edit").addEventListener("click", () => openEditor(item));
-    actions.querySelector(".delete").addEventListener("click", () => deleteTransaction(item));
+    const sign = item.type === "Income" ? "+" : "−";
+    rows += `
+      <tr>
+        <td><span></span><small>${item.category} · ${item.type}</small></td>
+        <td>${date.toLocaleDateString("en-US", { dateStyle: "medium" })}</td>
+        <td class="${item.type.toLowerCase()}">${sign}${money(item.amount)}</td>
+        <td class="actions">${get("buttons").innerHTML}</td>
+      </tr>`;
   }
+  table.innerHTML = rows;
+
+  matches.forEach((item, index) => {
+    const row = table.rows[index];
+    // Descriptions can contain user-entered HTML. Always display them as text.
+    row.querySelector("span").textContent = item.description;
+    row.querySelector(".edit").addEventListener("click", () => openEditor(item));
+    row.querySelector(".delete").addEventListener("click", () => deleteTransaction(item));
+  });
 }
 
 const monthNames = ["January", "February", "March", "April", "May", "June",
@@ -163,27 +158,32 @@ function showMonths(months, scale) {
   const hint = "Hover over a month or focus it with Tab to see income, expenses, and net balance.";
   get("chartNote").textContent = hint;
   get("scale").textContent = "Scale: $0.00 to " + money(scale);
-  get("chart").replaceChildren();
-  get("monthlyRows").replaceChildren();
-
+  let rows = "";
+  let bars = "";
   for (const month of months) {
-    const row = get("monthlyRows").insertRow();
-    row.insertCell().textContent = month.name;
-    row.insertCell().textContent = money(month.income);
-    row.insertCell().textContent = money(month.expenses);
-    row.insertCell().textContent = money(month.balance);
+    rows += `
+      <tr>
+        <td>${month.name}</td>
+        <td>${money(month.income)}</td>
+        <td>${money(month.expenses)}</td>
+        <td>${money(month.balance)}</td>
+      </tr>`;
 
-    // Both bars use the same maximum so their heights are comparable.
-    const column = make("button");
-    const income = make("i");
-    const expenses = make("i", "", "red");
-    if (scale > 0) {
-      income.style.height = month.income / scale * 100 + "%";
-      expenses.style.height = month.expenses / scale * 100 + "%";
-    } else {
-      income.hidden = expenses.hidden = true;
-    }
-    column.append(income, expenses, make("span", month.name.slice(0, 3)));
+    const incomeHeight = scale ? month.income / scale * 100 : 0;
+    const expenseHeight = scale ? month.expenses / scale * 100 : 0;
+    bars += `
+      <button>
+        <i style="height: ${incomeHeight}%"></i>
+        <i class="red" style="height: ${expenseHeight}%"></i>
+        <span>${month.name.slice(0, 3)}</span>
+      </button>`;
+  }
+  get("monthlyRows").innerHTML = rows;
+  get("chart").innerHTML = bars;
+
+  // Attach listeners after all the buttons are in the page.
+  months.forEach((month, index) => {
+    const column = get("chart").children[index];
     const info = month.name + " · Income " + money(month.income)
       + " · Expenses " + money(month.expenses) + " · Net balance " + money(month.balance);
     column.setAttribute("aria-label", info);
@@ -201,8 +201,7 @@ function showMonths(months, scale) {
     column.addEventListener("click", showInfo);
     column.addEventListener("mouseleave", showHint);
     column.addEventListener("blur", showHint);
-    get("chart").append(column);
-  }
+  });
 }
 
 function showPie(annual) {
@@ -212,10 +211,10 @@ function showPie(annual) {
     Health: "#4ca7a4", "Other expense": "#987b68"
   };
   const legend = get("legend");
-  legend.replaceChildren();
+  legend.innerHTML = "";
   get("pie").hidden = !annual.expenses;
   if (!annual.expenses) {
-    legend.append(make("p", "No expenses recorded for this year."));
+    legend.innerHTML = "<p>No expenses recorded for this year.</p>";
     return;
   }
 
@@ -228,14 +227,11 @@ function showPie(annual) {
     slices.push(color + " " + start + "% " + end + "%");
     start = end;
 
-    const row = make("div", "", "row");
-    const label = make("span");
-    const dot = make("i");
-    dot.style.background = color;
-    label.append(dot, part.name);
-    row.append(label, make("b", part.percent.toFixed(1) + "%"));
-    row.title = money(part.amount);
-    legend.append(row);
+    legend.innerHTML += `
+      <div class="row" title="${money(part.amount)}">
+        <span><i style="background: ${color}"></i>${part.name}</span>
+        <b>${part.percent.toFixed(1)}%</b>
+      </div>`;
   }
   get("pie").style.background = "conic-gradient(" + slices.join(",") + ")";
 }

@@ -84,10 +84,12 @@ get("remove").addEventListener("click", () => {
 
 // History filters and the editor use the same category lists.
 function fillCategories(select, type) {
-  select.replaceChildren();
-  if (select.id === "categoryFilter") select.add(new Option("All categories", ""));
+  select.innerHTML = "";
+  if (select.id === "categoryFilter") select.innerHTML = '<option value="">All categories</option>';
   const names = type ? categories[type] : categories.Income.concat(categories.Expense);
-  for (const name of names) select.add(new Option(name));
+  for (const name of names) {
+    select.innerHTML += `<option>${name}</option>`;
+  }
 }
 
 fillCategories(get("categoryFilter"), "");
@@ -172,7 +174,7 @@ function deleteTransaction(item) {
 // Backup and restore
 get("download").addEventListener("click", () => {
   const file = new Blob([JSON.stringify(data)], { type: "application/json" });
-  const link = make("a");
+  const link = document.createElement("a");
   link.href = URL.createObjectURL(file);
   link.download = "pocket-backup-" + new Date().toISOString().slice(0, 10) + ".json";
   link.click();
