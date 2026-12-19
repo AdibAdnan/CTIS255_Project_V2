@@ -40,47 +40,47 @@ function render() {
 }
 
 for (const button of document.querySelectorAll("nav button")) {
-  button.onclick = () => {
+  button.addEventListener("click", () => {
     page = button.dataset.page;
     window.scrollTo(0, 0);
     render();
-  };
+  });
 }
 
-get("month").onchange = () => {
+get("month").addEventListener("change", () => {
   if (validMonth(get("month").value)) {
     month = get("month").value;
     year = month.slice(0, 4);
   }
   render();
-};
+});
 
 // Exploring a report year leaves the selected overview month unchanged.
-get("year").oninput = () => {
+get("year").addEventListener("input", () => {
   if (get("year").checkValidity()) {
     year = String(get("year").valueAsNumber).padStart(4, "0");
     showReport(year);
   }
-};
-get("year").onchange = () => get("year").value = year;
+});
+get("year").addEventListener("change", () => get("year").value = year);
 
 // Monthly spending limit
 function readCents(id) {
   return Math.round(get(id).valueAsNumber * 100);
 }
 
-get("limitForm").onsubmit = event => {
+get("limitForm").addEventListener("submit", event => {
   event.preventDefault();
   const budgets = { ...data.budgets };
   budgets[month] = readCents("limit");
   if (save({ transactions: data.transactions, budgets })) render();
-};
+});
 
-get("remove").onclick = () => {
+get("remove").addEventListener("click", () => {
   const budgets = { ...data.budgets };
   delete budgets[month];
   if (save({ transactions: data.transactions, budgets })) render();
-};
+});
 
 // History filters and the editor use the same category lists.
 function fillCategories(select, type) {
@@ -91,12 +91,12 @@ function fillCategories(select, type) {
 }
 
 fillCategories(get("categoryFilter"), "");
-get("filters").oninput = event => {
+get("filters").addEventListener("input", event => {
   if (event.target.id === "typeFilter") {
     fillCategories(get("categoryFilter"), event.target.value);
   }
   showHistory(month);
-};
+});
 
 // One form handles both adding and editing. A null ID means a new entry.
 const form = get("entry");
@@ -125,11 +125,16 @@ function openEditor(item) {
   get("editor").showModal();
 }
 
-get("types").onchange = () => fillCategories(get("category"), typeChoice.value);
-get("add").onclick = () => openEditor();
-get("close").onclick = get("cancel").onclick = () => get("editor").close();
+get("types").addEventListener("change", () => fillCategories(get("category"), typeChoice.value));
+get("add").addEventListener("click", () => openEditor());
+function closeEditor() {
+  get("editor").close();
+}
 
-form.onsubmit = event => {
+get("close").addEventListener("click", closeEditor);
+get("cancel").addEventListener("click", closeEditor);
+
+form.addEventListener("submit", event => {
   event.preventDefault();
   const item = {
     id: editingId || Date.now(),
@@ -156,7 +161,7 @@ form.onsubmit = event => {
     if (page === "backup") page = "overview";
     render();
   }
-};
+});
 
 function deleteTransaction(item) {
   if (!confirm('Delete "' + item.description + '"?')) return;
@@ -165,16 +170,16 @@ function deleteTransaction(item) {
 }
 
 // Backup and restore
-get("download").onclick = () => {
+get("download").addEventListener("click", () => {
   const file = new Blob([JSON.stringify(data)], { type: "application/json" });
   const link = make("a");
   link.href = URL.createObjectURL(file);
   link.download = "pocket-backup-" + new Date().toISOString().slice(0, 10) + ".json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-};
+});
 
-get("file").onchange = async event => {
+get("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
   event.target.value = "";
@@ -208,6 +213,6 @@ get("file").onchange = async event => {
   } else {
     message.textContent = "Restore failed. No data was changed.";
   }
-};
+});
 
 render();

@@ -27,7 +27,7 @@ Start with the four script tags in `index.html`. The `defer` attribute tells the
 ### Follow one expense from the form to the screen
 
 1. Set December's limit to $500. Add $600 of Family Support as income, then $120 for Pharmacy under Health.
-2. In `app.js`, `form.onsubmit` stops the usual page reload. It reads the form and converts $120 into 12000 cents. Integer cents let us add values like $0.10 and $0.20 exactly.
+2. In `app.js`, `form.addEventListener("submit", ...)` registers a function that runs when you submit the form. The function calls `event.preventDefault()` to stop the usual page reload. It reads the form and converts $120 into 12000 cents. Integer cents let us add values like $0.10 and $0.20 exactly.
 3. The new item goes into a copy of the transactions array. When editing, the code finds the original item by ID. A row number could point to the wrong transaction after sorting or filtering.
 4. `save()` validates the proposed data, turns it into a JSON string and writes it to localStorage. The app updates its working data only after that write succeeds.
 5. `render()` asks `transactionsFor("2026-12")` for dates beginning with that month. `calculateTotals()` adds income and expenses separately and keeps a running expense total for each category.

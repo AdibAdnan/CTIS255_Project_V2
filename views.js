@@ -128,8 +128,8 @@ function showHistory(month) {
     const actions = row.insertCell();
     actions.className = "actions";
     actions.append(get("buttons").content.cloneNode(true));
-    actions.querySelector(".edit").onclick = () => openEditor(item);
-    actions.querySelector(".delete").onclick = () => deleteTransaction(item);
+    actions.querySelector(".edit").addEventListener("click", () => openEditor(item));
+    actions.querySelector(".delete").addEventListener("click", () => deleteTransaction(item));
   }
 }
 
@@ -187,8 +187,20 @@ function showMonths(months, scale) {
     const info = month.name + " · Income " + money(month.income)
       + " · Expenses " + money(month.expenses) + " · Net balance " + money(month.balance);
     column.setAttribute("aria-label", info);
-    column.onmouseenter = column.onfocus = column.onclick = () => get("chartNote").textContent = info;
-    column.onmouseleave = column.onblur = () => get("chartNote").textContent = hint;
+
+    function showInfo() {
+      get("chartNote").textContent = info;
+    }
+
+    function showHint() {
+      get("chartNote").textContent = hint;
+    }
+
+    column.addEventListener("mouseenter", showInfo);
+    column.addEventListener("focus", showInfo);
+    column.addEventListener("click", showInfo);
+    column.addEventListener("mouseleave", showHint);
+    column.addEventListener("blur", showHint);
     get("chart").append(column);
   }
 }
