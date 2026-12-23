@@ -1,4 +1,6 @@
 // Helpers for finding elements and formatting amounts.
+//setting the text value for a specific part by its id
+//ahahaha
 function get(id) {
   return document.getElementById(id);
 }
