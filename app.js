@@ -31,7 +31,7 @@ function render() {
 
   if (page === "overview") {
     const totals = calculateTotals(transactionsFor(month));
-    showSummary(totals, false);
+    showOverviewSummary(totals);
     showBudget(month, totals.expenses);
     showBreakdown(totals);
   }

@@ -11,24 +11,22 @@ function countText(count, type) {
   return count + " " + type + (count === 1 ? " transaction" : " transactions");
 }
 
-function showSummary(totals, annual) {
-  get("summary").classList.toggle("annual", annual);
-  get("balanceLabel").textContent = annual ? "Annual net balance" : "Remaining balance";
-  get("incomeLabel").textContent = annual ? "Total annual income" : "Total income";
-  get("expenseLabel").textContent = annual ? "Total annual expenses" : "Total expenses";
+function showAmounts(totals) {
   get("balance").textContent = money(totals.balance);
   get("income").textContent = money(totals.income);
   get("expense").textContent = money(totals.expenses);
+}
 
-  if (annual) {
-    get("balanceNote").textContent = "Annual income minus annual expenses";
-    get("incomeNote").textContent = "All income for the selected year";
-    get("expenseNote").textContent = "All expenses for the selected year";
-  } else {
-    get("balanceNote").textContent = "Income minus expenses this month";
-    get("incomeNote").textContent = countText(totals.incomeCount, "income");
-    get("expenseNote").textContent = countText(totals.expenseCount, "expense");
-  }
+function showOverviewSummary(totals) {
+  get("summary").classList.remove("annual");
+  get("balanceLabel").textContent = "Remaining balance";
+  get("incomeLabel").textContent = "Total income";
+  get("expenseLabel").textContent = "Total expenses";
+  showAmounts(totals);
+
+  get("balanceNote").textContent = "Income minus expenses this month";
+  get("incomeNote").textContent = countText(totals.incomeCount, "income");
+  get("expenseNote").textContent = countText(totals.expenseCount, "expense");
 }
 
 function showBudget(month, spent) {
@@ -131,9 +129,21 @@ function showHistory(month) {
 const monthNames = ["January", "February", "March", "April", "May", "June",
                     "July", "August", "September", "October", "November", "December"];
 
+function showReportSummary(annual) {
+  get("summary").classList.add("annual");
+  get("balanceLabel").textContent = "Annual net balance";
+  get("incomeLabel").textContent = "Total annual income";
+  get("expenseLabel").textContent = "Total annual expenses";
+  showAmounts(annual);
+
+  get("balanceNote").textContent = "Annual income minus annual expenses";
+  get("incomeNote").textContent = "All income for the selected year";
+  get("expenseNote").textContent = "All expenses for the selected year";
+}
+
 function showReport(year) {
   const annual = calculateTotals(transactionsFor(year));
-  showSummary(annual, true);
+  showReportSummary(annual);
   get("average").textContent = money(annual.expenses / 12);
 
   const months = [];
