@@ -7,10 +7,12 @@ function money(cents) {
   return (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 }
 
+// generate the label for number of income and expence
 function countText(count, type) {
   return count + " " + type + (count === 1 ? " transaction" : " transactions");
 }
 
+// Show the three osummary cards in the overview page
 function showOverviewSummary(totals) {
   get("monthlyBalance").textContent = money(totals.balance);
   get("monthlyIncome").textContent = money(totals.income);
@@ -58,7 +60,7 @@ function showBudget(month, spent) {
   }
 }
 
-// Both the monthly bars and the annual pie list the biggest expense first.
+// Calculate the percentage of total expence for each category
 function categoryShares(totals) {
   const shares = [];
   for (const [name, amount] of Object.entries(totals.byCategory)) {
@@ -134,6 +136,8 @@ function showHistory(month) {
 const monthNames = ["January", "February", "March", "April", "May", "June",
                     "July", "August", "September", "October", "November", "December"];
 
+
+// show the three cards in the report page                  
 function showReportSummary(annual) {
   get("annualBalance").textContent = money(annual.balance);
   get("annualIncome").textContent = money(annual.income);

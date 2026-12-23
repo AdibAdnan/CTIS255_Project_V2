@@ -78,7 +78,7 @@ function save(newData) {
   return true;
 }
 
-// ISO dates let us select a month ("2026-09") or a year ("2026") the same way.
+// The preiod variable might be a month ("2026-09") or a year ("2026").
 function transactionsFor(period) {
   return data.transactions.filter(item => item.date.startsWith(period));
 }
