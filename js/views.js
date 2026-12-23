@@ -19,19 +19,33 @@ function showOverviewSummary(totals) {
   get("expenseNote").textContent = countText(totals.expenseCount, "expense");
 }
 
+// Monthly Budget section in overview page
 function showBudget(month, spent) {
   const limit = data.budgets[month] || 0;
   const over = limit > 0 && spent > limit;
   const percent = limit ? spent / limit * 100 : 0;
 
   get("spent").textContent = money(spent);
+
+  // changing the warning color
   get("budget").classList.toggle("over", over);
+
+  // update the progress bar with the percentage
   get("progress").style.width = Math.min(percent, 100) + "%";
+
+  // showing and hiding the remove button based on the existance of limit
   get("remove").hidden = !limit;
+  
+  // Filling the spending limit input with selected month's previously selected budget
   get("limit").value = limit ? (limit / 100).toFixed(2) : "";
+
+  // showing the limit text underneth the progress bar
   get("limitText").textContent = limit ? "Limit: " + money(limit) : "Limit: —";
+
+  // Displaying the usage percentage underneth the progress bar
   get("usage").textContent = limit ? percent.toFixed(1) + "% used" : "No budget yet";
 
+  // Determing the budget status (No budget, over budget, within budget)
   if (!limit) {
     get("status").textContent = "Not set";
     get("remaining").textContent = "Set a limit to start planning.";
@@ -53,6 +67,7 @@ function categoryShares(totals) {
   return shares.sort((a, b) => b.amount - a.amount);
 }
 
+// Breakdown section in overview page
 function showBreakdown(totals) {
   const list = get("breakdown");
   list.innerHTML = "";
