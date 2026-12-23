@@ -22,7 +22,7 @@ Start with the four script tags in `index.html`. The `defer` attribute tells the
 | `data.js` | The categories, validation rules, storage functions and calculations live here. |
 | `views.js` | These functions put values on the page and build table rows, progress bars and charts. |
 | `app.js` | Start with the last line, `render()`. Then follow the click and form handlers to see when the screen changes. |
-| `style.css` | Grid places the cards, Flexbox aligns controls, and media queries change the arrangement on smaller screens. |
+| `style.css` | Flexbox arranges the cards and aligns controls, and media queries change the arrangement on smaller screens. |
 
 ### Follow one expense from the form to the screen
 

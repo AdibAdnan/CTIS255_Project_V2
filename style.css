@@ -87,20 +87,31 @@ article, dialog, details {
   background: white;
   min-width: 0;
 }
-.split, .pair, .team, #summary { display: grid; gap: 24px; }
-.split { grid-template-columns: 1.65fr 1fr; align-items: start; }
-.pair { grid-template-columns: 1fr 1fr; margin-bottom: 24px; }
-.team { grid-template-columns: repeat(3, 1fr); margin-top: 22px; }
-#summary { grid-template-columns: 1.15fr 1fr 1fr; gap: 19px; margin-bottom: 27px; }
-#summary article { display: grid; gap: 10px; padding: 26px; font-size: 14px; align-content: center; }
+/* Cards share the available width. The budget and balance get extra room. */
+.split, .pair, .team, #summary { display: flex; gap: 24px; }
+.split > *, .pair > *, .team > *, #summary article { flex: 1; min-width: 0; }
+.split { align-items: flex-start; }
+.split > :first-child { flex-grow: 1.65; }
+.pair { margin-bottom: 24px; }
+.team { margin-top: 22px; }
+#summary { gap: 19px; margin-bottom: 27px; }
+#summary:not(.annual) .balance { flex-grow: 1.15; }
+#summary article {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 26px;
+  font-size: 14px;
+}
 #summary strong { font-size: 32px; letter-spacing: -.04em; overflow-wrap: anywhere; }
 .balance { background: var(--green); color: white; border-color: transparent; position: relative; }
 .balance small { color: #e2f1eb; }
-#summary.annual { grid-template-columns: repeat(3, 1fr); }
 #summary:not(.annual) #incomeLabel::before,
 #summary:not(.annual) #expenseLabel::before {
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   content: "+";
   margin-right: 9px;
   background: var(--soft);
@@ -148,9 +159,10 @@ aside { display: flex; gap: 16px; align-items: center; margin: 32px 12px; }
 aside b { color: var(--ink); }
 
 /* History and annual tables */
-#filters { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 14px 10px; margin: 20px 0; }
-#filters label { font-size: 13px; }
-#search { grid-column: 1 / -1; margin: 0; background: #fafaf7; }
+#filters { display: flex; flex-wrap: wrap; gap: 14px 10px; margin: 20px 0; }
+#filters label { flex: 1; min-width: 0; font-size: 13px; }
+#filters label:last-child { flex-grow: 1.2; }
+#search { flex-basis: 100%; margin: 0; background: #fafaf7; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 22px; }
 th, td { padding: 14px 6px; border-bottom: 1px solid var(--line); text-align: right; }
 th { padding: 11px 6px; font-size: 12px; color: var(--muted); background: #fafaf7; }
@@ -216,14 +228,15 @@ details table { margin-top: 18px; }
 dialog { color: var(--ink); width: min(460px, 94%); box-shadow: 0 30px 90px #193d3026; }
 dialog::backdrop { background: rgb(20 53 46 / 52%); }
 #close { width: 36px; height: 36px; padding: 0; font: 22px Arial; border-radius: 50%; }
-#entry { display: grid; gap: 17px; margin: 22px 0; }
-#entry label, #backup label { color: var(--ink); flex: 1; }
+#entry { display: flex; flex-direction: column; gap: 17px; margin: 22px 0; }
+#entry label, #backup label { color: var(--ink); }
+#entry .row label { flex: 1; }
 #types { display: flex; background: #eff2ef; padding: 4px; border-radius: 8px; }
 #types label { padding: 9px; text-align: center; border-radius: 6px; cursor: pointer; color: var(--muted); }
 #types label:has(:checked) { background: white; color: var(--ink); box-shadow: 0 1px 4px #0002; }
 #types label:has(:focus-visible) { outline: 2px solid var(--green); }
 #types input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-#cancel { padding: 3px; justify-self: center; }
+#cancel { padding: 3px; align-self: center; }
 
 /* Give the charts and controls more space on small screens. */
 @media (min-width: 971px) and (max-width: 1170px) {
@@ -232,7 +245,7 @@ dialog::backdrop { background: rgb(20 53 46 / 52%); }
 }
 @media (max-width: 970px) {
   body { margin-top: 32px; }
-  .split, .team { grid-template-columns: 1fr; }
+  .split, .team { flex-direction: column; align-items: stretch; }
   nav button { padding-inline: 9px; }
   #summary article { padding: 18px; }
   #summary strong { font-size: 26px; }
@@ -245,19 +258,18 @@ dialog::backdrop { background: rgb(20 53 46 / 52%); }
   .toolbar { position: static; margin: 10px 0; }
   nav { flex-wrap: wrap; gap: 0; }
   nav button { font-size: 13px; padding: 9px; }
-  .pair, #summary, #summary.annual { grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
-  #summary article { grid-template-columns: auto 1fr; align-items: center; gap: 2px; padding: 15px; }
+  .pair, #summary { flex-direction: column; gap: 12px; margin-bottom: 16px; }
+  #summary article { flex-flow: row wrap; justify-content: space-between; align-items: center; gap: 2px; padding: 15px; }
   #summary strong { text-align: right; font-size: 22px; }
-  #summary small { grid-column: 1 / -1; }
+  #summary small { flex-basis: 100%; }
   article, dialog, details { padding: 16px; }
   .split { gap: 16px; }
-  #filters { grid-template-columns: 1fr 1fr; }
-  #filters label:last-child { grid-column: 1 / -1; }
+  #filters label:last-child { flex-basis: 100%; }
   #history thead { display: none; }
-  #transactions tr { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
-  #transactions td { border: 0; padding: 3px 0; }
-  #transactions td:first-child { width: auto; }
-  #transactions td:nth-child(3) { grid-row: 1; grid-column: 2; }
+  #transactions tr { display: flex; flex-wrap: wrap; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  #transactions td { flex-basis: 50%; min-width: 0; overflow-wrap: anywhere; border: 0; padding: 3px 0; }
+  /* Put the date and action buttons together on the second line. */
+  #transactions td:nth-child(2), #transactions .actions { order: 1; }
   #chart span { font-size: 10px; }
   #chart button { gap: 2px; }
   #distribution { flex-direction: column; }
