@@ -37,61 +37,62 @@
   </div>
 
   <main>
-    <!-- Overview and Reports share these three cards. -->
-    <div id="summary">
-      <article class="balance">
-        <div id="balanceLabel"></div>
-        <strong id="balance"></strong>
-        <small id="balanceNote"></small>
-      </article>
-      <article>
-        <div id="incomeLabel"></div>
-        <strong id="income"></strong>
-        <small id="incomeNote"></small>
-      </article>
-      <article>
-        <div id="expenseLabel"></div>
-        <strong id="expense"></strong>
-        <small id="expenseNote"></small>
-      </article>
-    </div>
-
-    <section id="overview" class="split">
-      <article id="budget">
-        <div class="row">
-          <div>
-            <p class="eyebrow">Plan ahead</p>
-            <h2>Monthly budget</h2>
-          </div>
-          <span id="status"></span>
-        </div>
-        <div class="row spending">
-          <div><strong id="spent"></strong> spent this month</div>
-          <span id="remaining"></span>
-        </div>
-        <div class="track"><div id="progress"></div></div>
-        <div class="row">
-          <small id="usage"></small>
-          <small id="limitText"></small>
-        </div>
-        <form id="limitForm" class="row">
-          <label>Monthly spending limit ($)
-            <input id="limit" type="number" placeholder="e.g. 800.00" min="0.01" max="999999999" step="0.01" required>
-          </label>
-          <button class="light">Save limit</button>
-          <button id="remove" type="button" class="link">Remove</button>
-        </form>
-      </article>
-      <div>
-        <article>
-          <p class="eyebrow">Where it goes</p>
-          <h2>Spending breakdown</h2>
-          <div id="breakdown"></div>
-          <small>Share of total expenses for the selected month.</small>
+    <section id="overview">
+      <div class="overview-cards">
+        <article class="balance">
+          <div>Remaining balance</div>
+          <strong id="monthlyBalance"></strong>
+          <small>Income minus expenses this month</small>
         </article>
-        <aside><span class="star" aria-hidden="true"></span>
-          <small>A budget is a plan for your life.<br><b>Leave a little room for the good stuff.</b></small>
-        </aside>
+        <article>
+          <div class="income-label">Total income</div>
+          <strong id="monthlyIncome"></strong>
+          <small id="incomeNote"></small>
+        </article>
+        <article>
+          <div class="expense-label">Total expenses</div>
+          <strong id="monthlyExpenses"></strong>
+          <small id="expenseNote"></small>
+        </article>
+      </div>
+
+      <div class="split">
+        <article id="budget">
+          <div class="row">
+            <div>
+              <p class="eyebrow">Plan ahead</p>
+              <h2>Monthly budget</h2>
+            </div>
+            <span id="status"></span>
+          </div>
+          <div class="row spending">
+            <div><strong id="spent"></strong> spent this month</div>
+            <span id="remaining"></span>
+          </div>
+          <div class="track"><div id="progress"></div></div>
+          <div class="row">
+            <small id="usage"></small>
+            <small id="limitText"></small>
+          </div>
+          <form id="limitForm" class="row">
+            <label>Monthly spending limit ($)
+              <input id="limit" type="number" placeholder="e.g. 800.00" min="0.01" max="999999999" step="0.01" required>
+            </label>
+            <button class="light">Save limit</button>
+            <button id="remove" type="button" class="link">Remove</button>
+          </form>
+        </article>
+        <div>
+          <article>
+            <p class="eyebrow">Where it goes</p>
+            <h2>Spending breakdown</h2>
+            <div id="breakdown"></div>
+            <small>Share of total expenses for the selected month.</small>
+          </article>
+          <aside><span class="star" aria-hidden="true"></span>
+            <small>A budget is a plan for your life.<br><b>Leave a little room for the good stuff.</b></small>
+          </aside>
+        </div>
       </div>
     </section>
 
@@ -133,6 +134,24 @@
     </section>
 
     <section id="reports" hidden>
+      <div class="report-cards">
+        <article class="balance">
+          <div>Annual net balance</div>
+          <strong id="annualBalance"></strong>
+          <small>Annual income minus annual expenses</small>
+        </article>
+        <article>
+          <div>Total annual income</div>
+          <strong id="annualIncome"></strong>
+          <small>All income for the selected year</small>
+        </article>
+        <article>
+          <div>Total annual expenses</div>
+          <strong id="annualExpenses"></strong>
+          <small>All expenses for the selected year</small>
+        </article>
+      </div>
+
       <div class="pair">
         <article>
           <h2>Average monthly expenses</h2>

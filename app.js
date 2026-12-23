@@ -27,7 +27,6 @@ function render() {
   get("month").value = month;
   get("year").value = year;
   get("add").hidden = page === "about";
-  get("summary").hidden = page !== "overview" && page !== "reports";
 
   if (page === "overview") {
     const totals = calculateTotals(transactionsFor(month));
