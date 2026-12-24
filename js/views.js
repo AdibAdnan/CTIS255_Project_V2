@@ -1,6 +1,5 @@
 // Helpers for finding elements and formatting amounts.
 //setting the text value for a specific part by its id
-//ahahaha
 function get(id) {
   return document.getElementById(id);
 }
@@ -92,6 +91,7 @@ function showBreakdown(totals) {
 }
 
 // History filters only affect the rows in the table.
+// Aray's Part
 function showHistory(month) {
   const items = transactionsFor(month);
   const search = get("search").value.trim().toLowerCase();
@@ -139,12 +139,15 @@ const monthNames = ["January", "February", "March", "April", "May", "June",
                     "July", "August", "September", "October", "November", "December"];
 
 
-// show the three cards in the report page                  
+// show the three cards in the report page    
+// Miray's Part              
 function showReportSummary(annual) {
   get("annualBalance").textContent = money(annual.balance);
   get("annualIncome").textContent = money(annual.income);
   get("annualExpenses").textContent = money(annual.expenses);
 }
+
+
 
 function showReport(year) {
   const annual = calculateTotals(transactionsFor(year));

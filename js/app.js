@@ -11,9 +11,14 @@ let page = "overview";
 let month = get("month").value;
 let year = get("year").value;
 
+// Renders the section based on the page selected
 function render() {
+
+  // Setting the title and subtitle
   get("title").textContent = headings[page][0];
   get("subtitle").textContent = headings[page][1];
+
+
   for (const button of document.querySelectorAll("nav button")) {
     if (button.dataset.page === page) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -38,6 +43,8 @@ function render() {
   if (page === "reports") showReport(year);
 }
 
+
+// Add event listeners for nav buttons
 for (const button of document.querySelectorAll("nav button")) {
   button.addEventListener("click", () => {
     page = button.dataset.page;
@@ -61,6 +68,7 @@ get("year").addEventListener("input", () => {
     showReport(year);
   }
 });
+
 get("year").addEventListener("change", () => get("year").value = year);
 
 // Monthly spending limit
