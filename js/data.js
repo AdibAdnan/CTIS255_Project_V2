@@ -4,14 +4,17 @@ const categories = {
   Expense: ["Food", "Transportation", "Education", "Entertainment", "Housing", "Health", "Other expense"]
 };
 
+// Accept positive whole cents within the form's maximum.
 function validAmount(cents) {
   return Number.isSafeInteger(cents) && cents > 0 && cents <= 99999999900;
 }
 
+// Check the YYYY-MM format and the month range.
 function validMonth(month) {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && !month.startsWith("0000");
 }
 
+// Reject dates that do not exist on the calendar.
 function validDate(date) {
   if (typeof date !== "string" || !/^\d{4}-\d\d-\d\d$/.test(date)) return false;
   if (!validMonth(date.slice(0, 7))) return false;
@@ -20,6 +23,7 @@ function validDate(date) {
   return !isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
 }
 
+// Check budgets, transaction fields and unique IDs before using the data.
 function validData(data) {
   if (!data || !Array.isArray(data.transactions)) return false;
   if (!data.budgets || typeof data.budgets !== "object" || Array.isArray(data.budgets)) return false;
@@ -43,6 +47,7 @@ function validData(data) {
 // Keep the previous project's storage untouched.
 const storageKey = "pocket.student.v2";
 
+// Restore saved data or create examples on the first visit.
 function loadData() {
   try {
     const saved = localStorage.getItem(storageKey);
@@ -62,7 +67,7 @@ function loadData() {
 
 let data = loadData();
 
-// Each action prepares a new list or budget. Only use it if saving succeeds.
+// Update the app only after browser storage accepts the changes.
 function save(newData) {
   if (!validData(newData)) {
     alert("Check the transaction and budget values.");
@@ -78,11 +83,12 @@ function save(newData) {
   return true;
 }
 
-// The preiod variable might be a month ("2026-09") or a year ("2026").
+// Match a date prefix such as 2026 or 2026-09.
 function transactionsFor(period) {
   return data.transactions.filter(item => item.date.startsWith(period));
 }
 
+// Add income and expenses and group spending by category.
 function calculateTotals(items) {
   let income = 0;
   let expenses = 0;

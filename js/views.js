@@ -1,19 +1,19 @@
-// Helpers for finding elements and formatting amounts.
-//setting the text value for a specific part by its id
+// Find an HTML element by its ID.
 function get(id) {
   return document.getElementById(id);
 }
 
+// Format stored cents as US dollars.
 function money(cents) {
   return (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 }
 
-// generate the label for number of income and expence
+// Use the singular label for exactly one transaction.
 function countText(count, type) {
   return count + " " + type + (count === 1 ? " transaction" : " transactions");
 }
 
-// Show the three osummary cards in the overview page
+// Fill the monthly cards with amounts and transaction counts.
 function showOverviewSummary(totals) {
   get("monthlyBalance").textContent = money(totals.balance);
   get("monthlyIncome").textContent = money(totals.income);
@@ -22,7 +22,7 @@ function showOverviewSummary(totals) {
   get("expenseNote").textContent = countText(totals.expenseCount, "expense");
 }
 
-// Monthly Budget section in overview page
+// Compare this month's spending with its saved limit.
 function showBudget(month, spent) {
   const limit = data.budgets[month] || 0;
   const over = limit > 0 && spent > limit;
@@ -30,25 +30,22 @@ function showBudget(month, spent) {
 
   get("spent").textContent = money(spent);
 
-  // changing the warning color
+  // Apply warning colors when spending exceeds the limit.
   get("budget").classList.toggle("over", over);
 
-  // update the progress bar with the percentage
+  // Cap the bar at 100% while showing the actual percentage below.
   get("progress").style.width = Math.min(percent, 100) + "%";
 
-  // showing and hiding the remove button based on the existance of limit
+  // Show Remove only when a limit exists.
   get("remove").hidden = !limit;
   
-  // Filling the spending limit input with selected month's previously selected budget
+  // Convert cents back to dollars for the input.
   get("limit").value = limit ? (limit / 100).toFixed(2) : "";
 
-  // showing the limit text underneth the progress bar
   get("limitText").textContent = limit ? "Limit: " + money(limit) : "Limit: —";
 
-  // Displaying the usage percentage underneth the progress bar
   get("usage").textContent = limit ? percent.toFixed(1) + "% used" : "No budget yet";
 
-  // Determing the budget status (No budget, over budget, within budget)
   if (!limit) {
     get("status").textContent = "Not set";
     get("remaining").textContent = "Set a limit to start planning.";
@@ -61,7 +58,7 @@ function showBudget(month, spent) {
   }
 }
 
-// Calculate the percentage of total expence for each category
+// Calculate each category's share and sort largest first.
 function categoryShares(totals) {
   const shares = [];
   for (const [name, amount] of Object.entries(totals.byCategory)) {
@@ -70,7 +67,7 @@ function categoryShares(totals) {
   return shares.sort((a, b) => b.amount - a.amount);
 }
 
-// Breakdown section in overview page
+// Draw one spending bar per expense category.
 function showBreakdown(totals) {
   const list = get("breakdown");
   list.innerHTML = "";
@@ -90,8 +87,7 @@ function showBreakdown(totals) {
   }
 }
 
-// History filters only affect the rows in the table.
-// Aray's Part
+// Aray's part — filter and sort the selected month's transactions.
 function showHistory(month) {
   const items = transactionsFor(month);
   const search = get("search").value.trim().toLowerCase();
@@ -130,6 +126,7 @@ function showHistory(month) {
     const row = table.rows[index];
     // Descriptions can contain user-entered HTML. Always display them as text.
     row.querySelector("span").textContent = item.description;
+    // Connect both row buttons to the matching transaction.
     row.querySelector(".edit").addEventListener("click", () => openEditor(item));
     row.querySelector(".delete").addEventListener("click", () => deleteTransaction(item));
   });
@@ -138,17 +135,14 @@ function showHistory(month) {
 const monthNames = ["January", "February", "March", "April", "May", "June",
                     "July", "August", "September", "October", "November", "December"];
 
-
-// show the three cards in the report page    
-// Miray's Part              
+// Miray's part — fill the annual balance, income and expense cards.
 function showReportSummary(annual) {
   get("annualBalance").textContent = money(annual.balance);
   get("annualIncome").textContent = money(annual.income);
   get("annualExpenses").textContent = money(annual.expenses);
 }
 
-
-
+// Compare all 12 months to find the spending peak and chart scale.
 function showReport(year) {
   const annual = calculateTotals(transactionsFor(year));
   showReportSummary(annual);
@@ -172,6 +166,7 @@ function showReport(year) {
   showPie(annual);
 }
 
+// Build the table and chart from the same monthly totals.
 function showMonths(months, scale) {
   const hint = "Hover over a month or focus it with Tab to see income, expenses, and net balance.";
   get("chartNote").textContent = hint;
@@ -205,14 +200,17 @@ function showMonths(months, scale) {
     const info = month.name + " · Income " + money(month.income)
       + " · Expenses " + money(month.expenses) + " · Net balance " + money(month.balance);
 
+    // Show the selected month's figures below the chart.
     function showInfo() {
       get("chartNote").textContent = info;
     }
 
+    // Restore the chart instructions.
     function showHint() {
       get("chartNote").textContent = hint;
     }
 
+    // Show figures on hover, focus or click and clear them on exit.
     column.addEventListener("mouseenter", showInfo);
     column.addEventListener("focus", showInfo);
     column.addEventListener("click", showInfo);
@@ -221,6 +219,7 @@ function showMonths(months, scale) {
   });
 }
 
+// Draw annual expense shares and their color legend.
 function showPie(annual) {
   const colors = {
     Housing: "#d3ac40", Food: "#216953", Education: "#6285ac",

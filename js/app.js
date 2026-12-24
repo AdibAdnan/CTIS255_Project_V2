@@ -11,13 +11,12 @@ let page = "overview";
 let month = get("month").value;
 let year = get("year").value;
 
-// Renders the section based on the page selected
+// Refresh the selected page using the current month or year.
 function render() {
 
   // Setting the title and subtitle
   get("title").textContent = headings[page][0];
   get("subtitle").textContent = headings[page][1];
-
 
   for (const button of document.querySelectorAll("nav button")) {
     button.classList.toggle("active", button.dataset.page === page);
@@ -42,8 +41,7 @@ function render() {
   if (page === "reports") showReport(year);
 }
 
-
-// Add event listeners for nav buttons
+// Switch pages when a navigation button is clicked.
 for (const button of document.querySelectorAll("nav button")) {
   button.addEventListener("click", () => {
     page = button.dataset.page;
@@ -52,6 +50,7 @@ for (const button of document.querySelectorAll("nav button")) {
   });
 }
 
+// Update the selected month and its matching report year.
 get("month").addEventListener("change", () => {
   if (validMonth(get("month").value)) {
     month = get("month").value;
@@ -68,13 +67,15 @@ get("year").addEventListener("input", () => {
   }
 });
 
+// Restore the last valid year when editing ends.
 get("year").addEventListener("change", () => get("year").value = year);
 
-// Monthly spending limit
+// Convert the entered dollar amount to whole cents.
 function readCents(id) {
   return Math.round(get(id).valueAsNumber * 100);
 }
 
+// Save the limit for the selected month.
 get("limitForm").addEventListener("submit", event => {
   event.preventDefault();
   const budgets = { ...data.budgets };
@@ -82,6 +83,7 @@ get("limitForm").addEventListener("submit", event => {
   if (save({ transactions: data.transactions, budgets })) render();
 });
 
+// Remove only the selected month's limit.
 get("remove").addEventListener("click", () => {
   const budgets = { ...data.budgets };
   delete budgets[month];
@@ -100,6 +102,7 @@ function fillCategories(select, type) {
 
 fillCategories(get("categoryFilter"), "");
 
+// Refresh history as the user types or changes filters.
 get("filters").addEventListener("input", event => {
   if (event.target.id === "typeFilter") {
     fillCategories(get("categoryFilter"), event.target.value);
@@ -112,6 +115,7 @@ const form = get("entry");
 const typeChoice = form.elements.type;
 let editingId = null;
 
+// Use today in the current month and day one in other months.
 function defaultDate() {
   let period = month;
   if (page === "reports") period = year + month.slice(4);
@@ -121,6 +125,7 @@ function defaultDate() {
   return today.startsWith(period) ? today : period + "-01";
 }
 
+// Fill the form with an existing transaction or new entry defaults.
 function openEditor(item) {
   editingId = item ? item.id : null;
   get("editorTitle").textContent = item ? "Edit transaction" : "Add a transaction";
@@ -134,15 +139,22 @@ function openEditor(item) {
   get("editor").showModal();
 }
 
+// Update categories when switching between income and expense.
 get("types").addEventListener("change", () => fillCategories(get("category"), typeChoice.value));
+
+// Open the form for a new transaction.
 get("add").addEventListener("click", () => openEditor());
+
+// Dismiss the form without saving.
 function closeEditor() {
   get("editor").close();
 }
 
+// Both the × and Cancel buttons dismiss the dialog.
 get("close").addEventListener("click", closeEditor);
 get("cancel").addEventListener("click", closeEditor);
 
+// Add a transaction or update the one being edited.
 form.addEventListener("submit", event => {
   event.preventDefault();
   const item = {
@@ -172,13 +184,14 @@ form.addEventListener("submit", event => {
   }
 });
 
+// Ask before removing the selected transaction.
 function deleteTransaction(item) {
   if (!confirm('Delete "' + item.description + '"?')) return;
   const transactions = data.transactions.filter(old => old.id !== item.id);
   if (save({ transactions, budgets: data.budgets })) render();
 }
 
-// Backup and restore
+// Download all transactions and budgets as JSON.
 get("download").addEventListener("click", () => {
   const file = new Blob([JSON.stringify(data)], { type: "application/json" });
   const link = document.createElement("a");
@@ -188,6 +201,7 @@ get("download").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
 
+// Validate the backup and ask before replacing saved data.
 get("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
@@ -224,4 +238,5 @@ get("file").addEventListener("change", async event => {
   }
 });
 
+// Draw the initial page once the controls are ready.
 render();
