@@ -203,8 +203,8 @@ get("download").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
 
-// Validate the backup and ask before replacing saved data.
-get("file").addEventListener("change", async event => {
+// Read the selected backup as text.
+get("file").addEventListener("change", event => {
   const file = event.target.files[0];
   if (!file) return;
   event.target.value = "";
@@ -214,9 +214,20 @@ get("file").addEventListener("change", async event => {
     return;
   }
 
+  const reader = new FileReader();
+  reader.addEventListener("load", () => restoreBackup(reader.result));
+  reader.addEventListener("error", () => {
+    message.textContent = "Could not read the selected file.";
+  });
+  reader.readAsText(file);
+});
+
+// Validate the backup and ask before replacing saved data.
+function restoreBackup(text) {
+  const message = get("message");
   let backup;
   try {
-    backup = JSON.parse(await file.text());
+    backup = JSON.parse(text);
   } catch {
     message.textContent = "Could not read this file as JSON.";
     return;
@@ -238,7 +249,7 @@ get("file").addEventListener("change", async event => {
   } else {
     message.textContent = "Restore failed. No data was changed.";
   }
-});
+}
 
 // Draw the initial page once the controls are ready.
 render();
