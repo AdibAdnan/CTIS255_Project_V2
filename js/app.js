@@ -1,4 +1,3 @@
-// Each navigation button has a data-page matching a section in index.html.
 const headings = {
   overview: ["Make room for what matters.", "Keep track of your spending. Stay on top of your student life."],
   history: ["Your money, transaction by transaction.", "Search, filter, and manage the transactions for your selected month."],
@@ -18,6 +17,7 @@ function render() {
   get("title").textContent = headings[page][0];
   get("subtitle").textContent = headings[page][1];
 
+  // Adding active class for the selected page
   for (const button of document.querySelectorAll("nav button")) {
     button.classList.toggle("active", button.dataset.page === page);
   }
@@ -27,10 +27,17 @@ function render() {
     section.hidden = section.id !== page;
   }
 
+  // Adding month picker for overview and history page
   get("monthPicker").hidden = page !== "overview" && page !== "history";
+
+  // Adding year picker for report page
   get("yearPicker").hidden = page !== "reports";
+
+
   get("month").value = month;
   get("year").value = year;
+
+  // hiding add traction button in the about page
   get("add").hidden = page === "about";
 
   if (page === "overview") {
@@ -193,17 +200,28 @@ function deleteTransaction(item) {
   if (save({ transactions, budgets: data.budgets })) render();
 }
 
-// Download all transactions and budgets as JSON.
+// Export functionality: Download all transactions and budgets as JSON.
 get("download").addEventListener("click", () => {
+
+  // We used blob to store our JSON data in a file like structure
   const file = new Blob([JSON.stringify(data)], { type: "application/json" });
   const link = document.createElement("a");
+
+  // Creating a blob url to point to the file in the memory
   link.href = URL.createObjectURL(file);
+
+  // craeting the file name and save that in the download attrbute which is suggested fileName
   link.download = "pocket-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  
+  // the click button programmitacly simulate clicking on the ancor element that we have created
   link.click();
+
+  // remove the url. stop memory leak. harmless for small downloads.
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
 
-// Validate the backup and ask before replacing saved data.
+// Import functionality: Validate the backup and ask before replacing saved data.
+// change was used as event becuse we want to exceulte this handler when file will be choosen
 get("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
@@ -240,5 +258,4 @@ get("file").addEventListener("change", async event => {
   }
 });
 
-// Draw the initial page once the controls are ready.
 render();

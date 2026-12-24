@@ -65,6 +65,7 @@ function loadData() {
   return { transactions: [], budgets: {} };
 }
 
+// The data object holds all the transaction data and budget.
 let data = loadData();
 
 // Update the app only after browser storage accepts the changes.
@@ -83,7 +84,7 @@ function save(newData) {
   return true;
 }
 
-// Match a date prefix such as 2026 or 2026-09.
+// Filters through the data.transations array and give transation data for a month or a year
 function transactionsFor(period) {
   return data.transactions.filter(item => item.date.startsWith(period));
 }
