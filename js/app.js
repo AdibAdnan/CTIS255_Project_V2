@@ -22,6 +22,8 @@ function render() {
   for (const button of document.querySelectorAll("nav button")) {
     button.classList.toggle("active", button.dataset.page === page);
   }
+
+  // Hiding the other page/section is it is not selected
   for (const section of document.querySelectorAll("main section")) {
     section.hidden = section.id !== page;
   }
