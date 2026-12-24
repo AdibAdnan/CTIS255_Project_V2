@@ -201,7 +201,6 @@ function showMonths(months, scale) {
     const column = get("chart").children[index];
     const info = month.name + " · Income " + money(month.income)
       + " · Expenses " + money(month.expenses) + " · Net balance " + money(month.balance);
-    column.setAttribute("aria-label", info);
 
     function showInfo() {
       get("chartNote").textContent = info;

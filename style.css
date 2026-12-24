@@ -79,7 +79,7 @@ nav button {
   font-weight: 500;
   padding: 12px 16px;
 }
-nav [aria-current] { border-color: var(--green); color: var(--green); }
+nav .active { border-color: var(--green); color: var(--green); }
 article, dialog, details {
   padding: 25px;
   border: 1px solid var(--line);
