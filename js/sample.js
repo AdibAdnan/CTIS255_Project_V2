@@ -41,6 +41,7 @@ const examples = [
   [250, 390, 182,  70,  50,  37,  35,  34],
 ];
 
+// Turn each monthly row into a budget and individual transactions.
 function createSampleData() {
   const transactions = [];
   const budgets = {};
@@ -53,7 +54,7 @@ function createSampleData() {
 
     budgets[period] = (rent + 450) * 100;
 
-    // The app stores cents. Only the example rows above use whole dollars.
+    // Skip zero amounts and convert example dollars to cents.
     function add(day, type, category, description, dollars) {
       if (dollars === 0) return;
       transactions.push({
