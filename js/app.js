@@ -222,6 +222,7 @@ get("download").addEventListener("click", () => {
 
 // Import functionality: Validate the backup and ask before replacing saved data.
 // change was used as event becuse we want to exceulte this handler when file will be choosen
+// We have used async await because file.text is an asyncronous function
 get("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
