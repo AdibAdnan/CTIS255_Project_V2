@@ -20,8 +20,7 @@ function render() {
 
 
   for (const button of document.querySelectorAll("nav button")) {
-    if (button.dataset.page === page) button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
+    button.classList.toggle("active", button.dataset.page === page);
   }
   for (const section of document.querySelectorAll("main section")) {
     section.hidden = section.id !== page;

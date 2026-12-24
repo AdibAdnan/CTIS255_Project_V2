@@ -89,7 +89,7 @@
             <div id="breakdown"></div>
             <small>Share of total expenses for the selected month.</small>
           </article>
-          <aside><span class="star" aria-hidden="true"></span>
+          <aside><span class="star"></span>
             <small>A budget is a plan for your life.<br><b>Leave a little room for the good stuff.</b></small>
           </aside>
         </div>
@@ -103,10 +103,10 @@
             <p class="eyebrow">The everyday details</p>
             <h2>Your transactions</h2>
           </div>
-          <small id="count" aria-live="polite"></small>
+          <small id="count"></small>
         </div>
         <div id="filters">
-          <input id="search" type="search" placeholder="Search by description..." aria-label="Search by description">
+          <input id="search" type="search" placeholder="Search by description...">
           <label>Type
             <select id="typeFilter">
               <option value="">All types</option>
@@ -171,7 +171,7 @@
           <div class="key"><i></i>Income <i class="red"></i>Expenses</div>
           <small id="scale"></small>
           <div id="chart"></div>
-          <small id="chartNote" aria-live="polite"></small>
+          <small id="chartNote"></small>
         </article>
         <article>
           <p class="eyebrow">The bigger picture</p>
@@ -210,7 +210,7 @@
           </label>
         </article>
       </div>
-      <p role="status" id="message"></p>
+      <p id="message"></p>
     </section>
 
     <section id="about" hidden>
@@ -240,13 +240,13 @@
     </section>
   </main>
 
-  <dialog id="editor" aria-labelledby="editorTitle">
+  <dialog id="editor">
     <div class="row">
       <div>
         <p class="eyebrow">Every little bit counts</p>
         <h2 id="editorTitle"></h2>
       </div>
-      <button class="light" id="close" aria-label="Close">×</button>
+      <button class="light" id="close">×</button>
     </div>
     <form id="entry">
       <div id="types">
@@ -271,13 +271,13 @@
 
   <!-- Copy these two action buttons into each transaction row. -->
   <template id="buttons">
-    <button class="edit" aria-label="Edit transaction" title="Edit">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
+    <button class="edit" title="Edit">
+      <svg viewBox="0 0 24 24">
         <path d="M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20z M15 5l4 4"/>
       </svg>
     </button>
-    <button class="delete" aria-label="Delete transaction" title="Delete">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
+    <button class="delete" title="Delete">
+      <svg viewBox="0 0 24 24">
         <path d="M2 6h20 M5 6l1 15h12l1-15 M9 6V3h6v3 M10 10v7 M14 10v7"/>
       </svg>
     </button>
