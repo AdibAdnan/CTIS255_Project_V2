@@ -145,6 +145,8 @@ function openEditor(item) {
   get("amount").value = item ? (item.amount / 100).toFixed(2) : "";
   get("description").value = item ? item.description : "";
   get("date").value = item ? item.date : defaultDate();
+
+  
   get("editor").showModal();
 }
 
@@ -225,8 +227,14 @@ get("download").addEventListener("click", () => {
 // We have used async await because file.text is an asyncronous function
 get("file").addEventListener("change", async event => {
   const file = event.target.files[0];
+
+  //Checking whether a file exists
   if (!file) return;
+
+  // Clearing the file input. Clearing it is important because selecting the same file again might not trigger the event
   event.target.value = "";
+
+  
   const message = get("message");
   if (file.size > 5 * 1024 * 1024) {
     message.textContent = "Choose a backup up to 5 MB.";
@@ -251,6 +259,7 @@ get("file").addEventListener("change", async event => {
     message.textContent = "Import canceled. No data was changed.";
     return;
   }
+  
   if (save(backup)) {
     message.textContent = "Backup restored. All transactions and budgets were replaced and saved in this browser.";
     render();

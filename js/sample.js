@@ -1,3 +1,6 @@
+// Generating sample transaction and budget
+
+
 // One row per month, starting in January 2024 and ending in November 2026.
 // Dollar amounts: job pay, rent, food, education, transport, fun, health, other.
 const examples = [

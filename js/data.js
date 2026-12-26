@@ -1,3 +1,7 @@
+// This file is for data calculation, validation and storage
+
+
+
 // Money is stored as integer cents so that addition and subtraction are exact.
 const categories = {
   Income: ["Scholarship", "Family Support", "Part-time Job", "Other income"],
@@ -23,7 +27,7 @@ function validDate(date) {
   return !isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
 }
 
-// Check budgets, transaction fields and unique IDs before using the data.
+// Checks if the data object follows our data object format or not
 function validData(data) {
   if (!data || !Array.isArray(data.transactions)) return false;
   if (!data.budgets || typeof data.budgets !== "object" || Array.isArray(data.budgets)) return false;
@@ -68,7 +72,7 @@ function loadData() {
 // The data object holds all the transaction data and budget.
 let data = loadData();
 
-// Update the app only after browser storage accepts the changes.
+// Saved the data object to local storage
 function save(newData) {
   if (!validData(newData)) {
     alert("Check the transaction and budget values.");

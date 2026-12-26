@@ -1,3 +1,6 @@
+// This file is for displaying information and generating HTML
+
+
 // Find an HTML element by its ID.
 function get(id) {
   return document.getElementById(id);
