@@ -117,7 +117,14 @@ function showHistory(month) {
         <td><span></span><small>${item.category} · ${item.type}</small></td>
         <td>${date.toLocaleDateString("en-US", { dateStyle: "medium" })}</td>
         <td class="${item.type.toLowerCase()}">${sign}${money(item.amount)}</td>
-        <td class="actions">${get("buttons").innerHTML}</td>
+        <td class="actions">
+          <button class="edit" title="Edit">
+            <img src="images/edit.svg" alt="Edit">
+          </button>
+          <button class="delete" title="Delete">
+            <img src="images/delete.svg" alt="Delete">
+          </button>
+        </td>
       </tr>`;
   }
   table.innerHTML = rows;

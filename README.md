@@ -1,6 +1,6 @@
 # Pocket · Student Budget Manager
 
-Pocket is a CTIS 255 project built with HTML, CSS and plain JavaScript. It runs in the browser with no external libraries.
+Pocket is a CTIS 255 project built with HTML, CSS and plain JavaScript. The local edit and delete icons come from [Lucide](https://lucide.dev/) and use the app’s colors. See [the license](images/lucide-LICENSE.txt).
 
 ## Open the project
 

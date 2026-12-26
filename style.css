@@ -154,7 +154,7 @@ article, dialog, details {
 .track div { height: 100%; border-radius: inherit; background: var(--green); }
 .over #progress, .red { background: var(--red); }
 .over #status { color: var(--red); background: #fff0e9; }
-.over #remaining, .expense, .actions .delete { color: var(--red); }
+.over #remaining, .expense { color: var(--red); }
 #limitForm { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 20px; align-items: end; gap: 9px; }
 #limitForm label { flex: 1; color: var(--ink); }
 #limitForm button { height: 47px; }
@@ -181,7 +181,7 @@ td small { font-weight: 400; margin-top: 3px; }
 .income { color: var(--green); }
 .actions { white-space: nowrap; }
 .actions button { padding: 10px 12px; }
-.actions svg { width: 17px; height: 17px; display: block; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.actions img { display: block; width: 18px; height: 18px; }
 #noResults { margin-bottom: 24px; }
 
 /* Reports */
