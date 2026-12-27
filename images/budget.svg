@@ -1,8 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
-  <circle cx="40" cy="40" r="40" fill="#ece7db"/>
-  <path d="M13 69Q40 39 67 69Q40 91 13 69" fill="#28755e"/>
-  <path d="M34 48H46V58Q40 66 34 58" fill="#b97951"/>
-  <rect x="23" y="14" width="34" height="40" rx="17" fill="#d99a70"/>
-  <path d="M24 39Q12 13 31 13Q49 6 58 15L55 19Q61 24 56 38L51 25Q42 29 30 23Z" fill="#463329"/>
-  <path d="M33 35h2m10 0h2M36 43q4 4 8 0" stroke="#4a3028" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>Arya Rana Tosun</title>
+  <defs>
+    <clipPath id="frame"><circle cx="60" cy="60" r="60"/></clipPath>
+    <linearGradient id="skin" x2="0.25" y2="1">
+      <stop stop-color="#ffdfc0"/><stop offset="1" stop-color="#d5926d"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="#f3e6d6" d="M0 0H120V120H0Z"/>
+    <path fill="#221817" d="M10 120Q22 85 21 50Q22 4 60 8Q98 4 99 50Q98 86 110 120Z"/>
+    <path fill="#d5926d" d="M43 68H77V84L94 93L60 119L26 93L43 84Z"/>
+    <path fill="#391814" opacity=".18" d="M43 71H77V81Q68 95 43 90Z"/>
+    <path fill="#f7efe0" d="M0 120Q0 95 39 85L60 112L81 85Q120 95 120 120Z"/>
+    <g fill="#d5926d"><ellipse cx="31" cy="54" rx="5" ry="10"/><ellipse cx="89" cy="54" rx="5" ry="10"/></g>
+    <path fill="url(#skin)" d="M32 45Q33 16 60 17Q87 16 88 45L85 61Q82 71 68 81Q60 86 52 81Q38 71 35 61Z"/>
+    <path fill="#261b19" d="M12 120Q22 85 23 42Q26 8 60 10Q94 8 97 42Q98 85 108 120H79Q91 90 86 51Q85 26 60 18Q35 26 34 51Q29 90 41 120Z"/>
+    <path d="M58 14Q27 19 28 58T25 113M62 14Q93 19 92 58T95 113" stroke="#50362c" stroke-width="2" fill="none"/>
+    <path d="M60 9V18" stroke="#a87757" stroke-width="1.5"/>
+    <path fill="#39231f" d="M36 43Q41 36 54 41V44Q43 40 36 43ZM66 44V41Q79 36 84 43Q77 40 66 44Z"/>
+    <g id="eye">
+      <path fill="#fff8ee" d="M39 50Q46 44 53 50Q46 55 39 50"/>
+      <circle cx="46" cy="49.8" r="3.4" fill="#39231f"/>
+      <circle cx="46" cy="50" r="2" fill="#211918"/>
+      <circle cx="45" cy="49" r=".9" fill="white"/>
+      <path stroke="#39231f" stroke-width="1.6" fill="none" d="M38 50Q45 44 53 50"/>
+    </g>
+    <use href="#eye" transform="translate(28 0)"/>
+    <path d="M60 51L56 61Q59 64 64 62" fill="none" stroke="#5e261e" stroke-width="1.8" opacity=".4" stroke-linecap="round"/>
+    <path fill="#a84445" d="M47 68Q55 66 60 67Q65 66 73 68Q61 80 47 68"/><path fill="#fff6ea" d="M49 68Q60 70 71 68Q60 73 49 68"/>
+    <g fill="none" stroke="#eabe63" stroke-width="2"><ellipse cx="32" cy="66" rx="3" ry="6"/><ellipse cx="88" cy="66" rx="3" ry="6"/></g>
+  </g>
 </svg>
