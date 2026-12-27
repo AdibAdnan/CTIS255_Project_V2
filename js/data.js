@@ -72,7 +72,7 @@ function loadData() {
 // The data object holds all the transaction data and budget.
 let data = loadData();
 
-// Saved the data object to local storage
+// Saved the data object to local storage and update the data Variable
 function save(newData) {
   if (!validData(newData)) {
     alert("Check the transaction and budget values.");
