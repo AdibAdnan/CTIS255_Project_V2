@@ -136,9 +136,18 @@ function showHistory(month) {
     const row = table.rows[index];
     // Descriptions can contain user-entered HTML. Always display them as text.
     row.querySelector("span").textContent = item.description;
-    // Connect both row buttons to the matching transaction.
-    row.querySelector(".edit").addEventListener("click", () => openEditor(item));
-    row.querySelector(".delete").addEventListener("click", () => deleteTransaction(item));
+
+    // Each row's buttons act on the transaction displayed in that row.
+    function handleEditClick() {
+      openEditForm(item);
+    }
+
+    function handleDeleteClick() {
+      deleteTransaction(item);
+    }
+
+    row.querySelector(".edit").addEventListener("click", handleEditClick);
+    row.querySelector(".delete").addEventListener("click", handleDeleteClick);
   });
 }
 

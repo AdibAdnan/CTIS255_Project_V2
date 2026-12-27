@@ -50,34 +50,34 @@ function render() {
   if (page === "reports") showReport(year);
 }
 
-// Switch pages when a navigation button is clicked.
-for (const button of document.querySelectorAll("nav button")) {
-  button.addEventListener("click", () => {
-    page = button.dataset.page;
-    window.scrollTo(0, 0);
-    render();
-  });
+// Read the destination from the clicked navigation button.
+function switchPage(event) {
+  page = event.currentTarget.dataset.page;
+  window.scrollTo(0, 0);
+  render();
 }
 
 // Update the selected month and its matching report year.
-get("month").addEventListener("change", () => {
+function changeMonth() {
   if (validMonth(get("month").value)) {
     month = get("month").value;
     year = month.slice(0, 4);
   }
   render();
-});
+}
 
 // Exploring a report year leaves the selected overview month unchanged.
-get("year").addEventListener("input", () => {
+function changeYear() {
   if (get("year").checkValidity()) {
     year = String(get("year").valueAsNumber).padStart(4, "0");
     showReport(year);
   }
-});
+}
 
 // Restore the last valid year when editing ends.
-get("year").addEventListener("change", () => get("year").value = year);
+function restoreYear() {
+  get("year").value = year;
+}
 
 // Convert the entered dollar amount to whole cents.
 function readCents(id) {
@@ -85,19 +85,19 @@ function readCents(id) {
 }
 
 // Save the limit for the selected month.
-get("limitForm").addEventListener("submit", event => {
+function saveBudget(event) {
   event.preventDefault();
   const budgets = { ...data.budgets };
   budgets[month] = readCents("limit");
   if (save({ transactions: data.transactions, budgets })) render();
-});
+}
 
 // Remove only the selected month's limit.
-get("remove").addEventListener("click", () => {
+function removeBudget() {
   const budgets = { ...data.budgets };
   delete budgets[month];
   if (save({ transactions: data.transactions, budgets })) render();
-});
+}
 
 // History filters and the editor use the same category lists.
 function fillCategories(select, type) {
@@ -109,15 +109,13 @@ function fillCategories(select, type) {
   }
 }
 
-fillCategories(get("categoryFilter"), "");
-
 // Refresh history as the user types or changes filters.
-get("filters").addEventListener("input", event => {
+function filterHistory(event) {
   if (event.target.id === "typeFilter") {
     fillCategories(get("categoryFilter"), event.target.value);
   }
   showHistory(month);
-});
+}
 
 // One form handles both adding and editing. A null ID means a new entry.
 const form = get("entry");
@@ -134,42 +132,66 @@ function defaultDate() {
   return today.startsWith(period) ? today : period + "-01";
 }
 
-// Fill the form with an existing transaction or new entry defaults.
-function openEditor(item) {
-  editingId = item ? item.id : null;
-  get("editorTitle").textContent = item ? "Edit transaction" : "Add a transaction";
-  get("submitEntry").textContent = item ? "Save changes" : "Add transaction";
-  typeChoice.value = item ? item.type : "Expense";
+// Show the categories for the selected transaction type.
+function updateCategories() {
   fillCategories(get("category"), typeChoice.value);
-  if (item) get("category").value = item.category;
-  get("amount").value = item ? (item.amount / 100).toFixed(2) : "";
-  get("description").value = item ? item.description : "";
-  get("date").value = item ? item.date : defaultDate();
+}
 
-  
+// Start with an empty form and the default expense type.
+function openAddForm() {
+  editingId = null;
+  form.reset();
+  get("editorTitle").textContent = "Add a transaction";
+  get("submitEntry").textContent = "Add transaction";
+  updateCategories();
+  get("date").value = defaultDate();
   get("editor").showModal();
 }
 
-// Update categories when switching between income and expense.
-get("types").addEventListener("change", () => fillCategories(get("category"), typeChoice.value));
+// Load the selected transaction into the shared dialog.
+function openEditForm(item) {
+  editingId = item.id;
+  get("editorTitle").textContent = "Edit transaction";
+  get("submitEntry").textContent = "Save changes";
+  typeChoice.value = item.type;
+  updateCategories();
+  get("category").value = item.category;
+  get("amount").value = (item.amount / 100).toFixed(2);
+  get("description").value = item.description;
+  get("date").value = item.date;
+  get("editor").showModal();
+}
 
-// Open the form for a new transaction.
-get("add").addEventListener("click", () => openEditor());
-
-// Dismiss the form without saving.
+// Dismiss the form without submitting it.
 function closeEditor() {
   get("editor").close();
 }
 
-// Both the × and Cancel buttons dismiss the dialog.
-get("close").addEventListener("click", closeEditor);
-get("cancel").addEventListener("click", closeEditor);
+// Give the new transaction an ID and append it to a copy of the list.
+function addTransaction(item) {
+  const transactions = data.transactions.slice();
+  item.id = Date.now();
+  transactions.push(item);
+  return save({ transactions, budgets: data.budgets });
+}
 
-// Add a transaction or update the one being edited.
-form.addEventListener("submit", event => {
+// Find the original record by ID even when history is sorted or filtered.
+function editTransaction(item) {
+  const transactions = data.transactions.slice();
+  const index = transactions.findIndex(old => old.id === editingId);
+  if (index === -1) {
+    alert("The selected transaction could not be found.");
+    return false;
+  }
+  item.id = editingId;
+  transactions[index] = item;
+  return save({ transactions, budgets: data.budgets });
+}
+
+// Read the shared fields and choose the correct save operation.
+function submitTransaction(event) {
   event.preventDefault();
   const item = {
-    id: editingId || Date.now(),
     type: typeChoice.value,
     amount: readCents("amount"),
     category: get("category").value,
@@ -177,23 +199,21 @@ form.addEventListener("submit", event => {
     description: get("description").value.trim()
   };
 
-  const transactions = data.transactions.slice();
+  let success;
   if (editingId === null) {
-    transactions.push(item);
+    success = addTransaction(item);
   } else {
-    // Use the ID because the visible rows may have been filtered or sorted.
-    const index = transactions.findIndex(old => old.id === editingId);
-    transactions[index] = item;
+    success = editTransaction(item);
   }
 
-  if (save({ transactions, budgets: data.budgets })) {
-    get("editor").close();
+  if (success) {
+    closeEditor();
     month = item.date.slice(0, 7);
     year = item.date.slice(0, 4);
     if (page === "backup") page = "overview";
     render();
   }
-});
+}
 
 // Ask before removing the selected transaction.
 function deleteTransaction(item) {
@@ -203,7 +223,7 @@ function deleteTransaction(item) {
 }
 
 // Export functionality: Download all transactions and budgets as JSON.
-get("download").addEventListener("click", () => {
+function exportBackup() {
 
   // We used blob to store our JSON data in a file like structure
   const file = new Blob([JSON.stringify(data)], { type: "application/json" });
@@ -220,12 +240,12 @@ get("download").addEventListener("click", () => {
 
   // remove the url. stop memory leak. harmless for small downloads.
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-});
+}
 
 // Import functionality: Validate the backup and ask before replacing saved data.
 // change was used as event becuse we want to exceulte this handler when file will be choosen
 // We have used async await because file.text is an asyncronous function
-get("file").addEventListener("change", async event => {
+async function importBackup(event) {
   const file = event.target.files[0];
 
   //Checking whether a file exists
@@ -266,6 +286,32 @@ get("file").addEventListener("change", async event => {
   } else {
     message.textContent = "Restore failed. No data was changed.";
   }
-});
+}
 
+// Navigation and date selection
+for (const button of document.querySelectorAll("nav button")) {
+  button.addEventListener("click", switchPage);
+}
+get("month").addEventListener("change", changeMonth);
+get("year").addEventListener("input", changeYear);
+get("year").addEventListener("change", restoreYear);
+
+// Budget and history controls
+get("limitForm").addEventListener("submit", saveBudget);
+get("remove").addEventListener("click", removeBudget);
+get("filters").addEventListener("input", filterHistory);
+
+// Shared transaction dialog
+get("add").addEventListener("click", openAddForm);
+get("types").addEventListener("change", updateCategories);
+get("close").addEventListener("click", closeEditor);
+get("cancel").addEventListener("click", closeEditor);
+form.addEventListener("submit", submitTransaction);
+
+// Backup controls
+get("download").addEventListener("click", exportBackup);
+get("file").addEventListener("change", importBackup);
+
+// Prepare the initial category list and display the overview.
+fillCategories(get("categoryFilter"), "");
 render();
