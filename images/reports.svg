@@ -1,36 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <title>Adib Adnan Hoque</title>
-  <defs>
-    <clipPath id="frame"><circle cx="60" cy="60" r="60"/></clipPath>
-    <linearGradient id="skin" x2="0.25" y2="1">
-      <stop stop-color="#b67a52"/><stop offset="1" stop-color="#854831"/>
-    </linearGradient>
-  </defs>
-  <g clip-path="url(#frame)">
-    <path fill="#dce8ef" d="M0 0H120V120H0Z"/>
-    
-    <path fill="#854831" d="M43 68H77V84L94 93L60 119L26 93L43 84Z"/>
-    <path fill="#391814" opacity=".18" d="M43 71H77V81Q68 95 43 90Z"/>
-    <path fill="#b2bc67" d="M0 120Q4 97 25 92L42 83L60 106L78 83L95 92Q116 97 120 120Z"/>
-    <path fill="#d2d58c" d="M42 79L30 90L44 106L54 98ZM78 79L90 90L76 106L66 98Z"/>
-    <path d="M60 106V120" stroke="#849048" stroke-width="3"/><circle cx="64" cy="112" r="2" fill="#faf4ce"/>
-    <g fill="#854831"><ellipse cx="31" cy="54" rx="5" ry="10"/><ellipse cx="89" cy="54" rx="5" ry="10"/></g>
-    <path fill="url(#skin)" d="M30 40Q31 14 60 15Q89 14 90 40L88 64Q87 74 70 84Q60 88 50 84Q33 74 32 64Z"/>
-    <path fill="#1c1919" d="M31 53L26 34Q26 19 36 14Q41 5 60 6Q76 3 87 15Q98 24 89 53L85 35Q80 30 79 22Q70 29 50 26L42 24Q33 29 31 53"/>
-    <path fill="#37302e" d="M33 21Q48 6 72 11Q57 22 33 21M59 22L80 13Q76 21 59 22"/>
-    <path fill="#211b1a" d="M35 44Q41 36 55 41L54 45Q43 42 35 44ZM65 41Q79 36 85 44Q77 42 66 45Z"/>
-    <g id="eye">
-      <path fill="#fff8ee" d="M39 50Q46 44 53 50Q46 55 39 50"/>
-      <circle cx="46" cy="49.8" r="3.4" fill="#211b1a"/>
-      <circle cx="46" cy="50" r="2" fill="#211918"/>
-      <circle cx="45" cy="49" r=".9" fill="white"/>
-      <path stroke="#211b1a" stroke-width="1.6" fill="none" d="M38 50Q45 44 53 50"/>
-    </g>
-    <use href="#eye" transform="translate(28 0)"/>
-    <path d="M60 51L56 61Q59 64 64 62" fill="none" stroke="#5e261e" stroke-width="1.8" opacity=".4" stroke-linecap="round"/>
-    <path fill="#713e34" d="M47 69Q59 66 73 69Q60 77 47 69"/>
-    <path fill="#402823" d="M44 69Q51 63 60 65Q69 63 76 69L61 67L60 68L59 67Z"/>
-    <path stroke="#452820" d="M48 69Q60 72 72 69" fill="none"/>
-    
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <circle cx="40" cy="40" r="40" fill="#dfebfa"/>
+  <path fill="#405f91" d="M12 68Q40 39 68 68A40 40 0 0 1 12 68"/>
+  <path fill="#b97751" d="M33 46H47V56Q40 65 33 56Z"/>
+  <rect x="23" y="16" width="34" height="38" rx="16" fill="#d99669"/>
+  <path fill="#252534" d="M24 39Q15 17 30 14Q41 7 58 13L54 18Q64 24 56 39L51 25Q40 30 29 26Z"/>
+  <path stroke="#30242a" stroke-width="2.6" stroke-linecap="round" fill="none" d="M33 36v1M47 36v1M36 44q4 4 8 0"/>
 </svg>
