@@ -229,7 +229,7 @@ function submitTransaction(event) {
   }
 }
 
-// Ask before removing the selected transaction.
+// Basically create a new  except the one that I am deleting
 function deleteTransaction(item) {
   if (!confirm('Delete "' + item.description + '"?')) return;
   const transactions = data.transactions.filter(old => old.id !== item.id);
