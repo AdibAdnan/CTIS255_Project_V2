@@ -99,11 +99,19 @@ function removeBudget() {
   if (save({ transactions: data.transactions, budgets })) render();
 }
 
-// History filters and the editor use the same category lists.
-function fillCategories(select, type) {
-  select.innerHTML = "";
-  if (select.id === "categoryFilter") select.innerHTML = '<option value="">All categories</option>';
-  const names = type ? categories[type] : categories.Income.concat(categories.Expense);
+// History can show all categories or just those for the selected type.
+function fillFilterCategories() {
+  const select = get("categoryFilter");
+  const type = get("typeFilter").value;
+  select.innerHTML = '<option value="">All categories</option>';
+
+  let names;
+  if (type === "") {
+    names = categories.Income.concat(categories.Expense);
+  } else {
+    names = categories[type];
+  }
+
   for (const name of names) {
     select.innerHTML += `<option>${name}</option>`;
   }
@@ -112,7 +120,7 @@ function fillCategories(select, type) {
 // Refresh history as the user types or changes filters.
 function filterHistory(event) {
   if (event.target.id === "typeFilter") {
-    fillCategories(get("categoryFilter"), event.target.value);
+    fillFilterCategories();
   }
   showHistory(month);
 }
@@ -133,8 +141,14 @@ function defaultDate() {
 }
 
 // Show the categories for the selected transaction type.
-function updateCategories() {
-  fillCategories(get("category"), typeChoice.value);
+function fillEditorCategories() {
+  const select = get("category");
+  const type = typeChoice.value;
+  select.innerHTML = "";
+
+  for (const name of categories[type]) {
+    select.innerHTML += `<option>${name}</option>`;
+  }
 }
 
 // Start with an empty form and the default expense type.
@@ -143,7 +157,7 @@ function openAddForm() {
   form.reset();
   get("editorTitle").textContent = "Add a transaction";
   get("submitEntry").textContent = "Add transaction";
-  updateCategories();
+  fillEditorCategories();
   get("date").value = defaultDate();
   get("editor").showModal();
 }
@@ -154,7 +168,7 @@ function openEditForm(item) {
   get("editorTitle").textContent = "Edit transaction";
   get("submitEntry").textContent = "Save changes";
   typeChoice.value = item.type;
-  updateCategories();
+  fillEditorCategories();
   get("category").value = item.category;
   get("amount").value = (item.amount / 100).toFixed(2);
   get("description").value = item.description;
@@ -310,7 +324,7 @@ get("filters").addEventListener("input", filterHistory);
 
 // Shared transaction dialog
 get("add").addEventListener("click", openAddForm);
-get("types").addEventListener("change", updateCategories);
+get("types").addEventListener("change", fillEditorCategories);
 get("close").addEventListener("click", closeEditor);
 get("cancel").addEventListener("click", closeEditor);
 form.addEventListener("submit", submitTransaction);
@@ -320,5 +334,5 @@ get("download").addEventListener("click", exportBackup);
 get("file").addEventListener("change", importBackup);
 
 // Prepare the initial category list and display the overview.
-fillCategories(get("categoryFilter"), "");
+fillFilterCategories();
 render();
