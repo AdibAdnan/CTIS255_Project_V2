@@ -10,7 +10,7 @@ let page = "overview";
 let month = get("month").value;
 let year = get("year").value;
 
-// Refresh the selected page using the current month or year.
+// Render the selected section
 function render() {
 
   // Setting the title and subtitle
@@ -50,7 +50,7 @@ function render() {
   if (page === "reports") showReport(year);
 }
 
-// Read the destination from the clicked navigation button.
+// Update the page variable when a nav button is clicked
 function switchPage(event) {
   page = event.currentTarget.dataset.page;
   window.scrollTo(0, 0);
@@ -288,10 +288,17 @@ async function importBackup(event) {
   }
 }
 
+
+// Event Listners
+
+
 // Navigation and date selection
 for (const button of document.querySelectorAll("nav button")) {
   button.addEventListener("click", switchPage);
 }
+
+
+
 get("month").addEventListener("change", changeMonth);
 get("year").addEventListener("input", changeYear);
 get("year").addEventListener("change", restoreYear);
