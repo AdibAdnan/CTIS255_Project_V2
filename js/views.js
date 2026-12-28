@@ -11,12 +11,12 @@ function money(cents) {
   return (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 }
 
-// Use the singular label for exactly one transaction.
+// Generate the text for how many income and expense transaction
 function countText(count, type) {
   return count + " " + type + (count === 1 ? " transaction" : " transactions");
 }
 
-// Fill the monthly cards with amounts and transaction counts.
+// Show the cards of the overview page
 function showOverviewSummary(totals) {
   get("monthlyBalance").textContent = money(totals.balance);
   get("monthlyIncome").textContent = money(totals.income);
@@ -25,7 +25,7 @@ function showOverviewSummary(totals) {
   get("expenseNote").textContent = countText(totals.expenseCount, "expense");
 }
 
-// Compare this month's spending with its saved limit.
+// Show the budget section of the overview page
 function showBudget(month, spent) {
   const limit = data.budgets[month] || 0;
   const over = limit > 0 && spent > limit;

@@ -3,6 +3,7 @@
 
 // One row per month, starting in January 2024 and ending in November 2026.
 // Dollar amounts: job pay, rent, food, education, transport, fun, health, other.
+// income or expense
 const examples = [
   // 2024
   [ 75, 320, 140,  28,  40,  32,  25,  24],
@@ -50,14 +51,19 @@ function createSampleData() {
   const budgets = {};
 
   examples.forEach((row, index) => {
+
+    // creating the year and month with the YYYY-MM format for each row like "2024-01"
     const year = 2024 + Math.floor(index / 12);
     const month = String(index % 12 + 1).padStart(2, "0");
     const period = year + "-" + month;
+
+    // Array destructering. stroing months income and expense into 8 variables
     const [pay, rent, food, study, travel, fun, health, other] = row;
 
+    // Caculating the months budget by ading 450 to the rent
     budgets[period] = (rent + 450) * 100;
 
-    // Skip zero amounts and convert example dollars to cents.
+    // A helper function that creates the transaction for the transation array
     function add(day, type, category, description, dollars) {
       if (dollars === 0) return;
       transactions.push({
@@ -68,6 +74,7 @@ function createSampleData() {
       });
     }
 
+    // call this add function for all the variables
     add("01", "Income", "Family Support", "Monthly family support", 500);
     add("02", "Income", "Scholarship", "University scholarship", 300);
     add("03", "Expense", "Housing", "Shared apartment rent", rent);
@@ -81,5 +88,6 @@ function createSampleData() {
     add("24", "Expense", "Other expense", "Laundry and supplies", other);
   });
 
+  // returns the transactions and the budget
   return { transactions, budgets };
 }
