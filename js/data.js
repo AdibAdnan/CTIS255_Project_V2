@@ -20,24 +20,39 @@ function validMonth(month) {
 
 // Reject dates that do not exist on the calendar.
 function validDate(date) {
+
+  // Check the data type and format. We use a regular expression (regex) to check the format.
+  // .test(date)	Checks whether the string matches the pattern
   if (typeof date !== "string" || !/^\d{4}-\d\d-\d\d$/.test(date)) return false;
+
+  // Check the year and month . "2026-13-15" is rejected because month 13 does not exist.
   if (!validMonth(date.slice(0, 7))) return false;
-  // JavaScript can turn February 30 into a March date. Check the result.
+  
+  // Convert the string into a JavaScript Date object
   const parsed = new Date(date);
+
+  // Check whether the parsed date matches the original date
   return !isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
 }
 
 // Checks if the data object follows our data object format or not
 function validData(data) {
+
+  // is data is null or if data.transaction is an array or not
   if (!data || !Array.isArray(data.transactions)) return false;
+
+  // if data.budgets is null or if data.budget is a array or not
   if (!data.budgets || typeof data.budgets !== "object" || Array.isArray(data.budgets)) return false;
 
+  // if all the months are in valid format in budeget array and the amount is valid amount or not
   for (const [month, limit] of Object.entries(data.budgets)) {
     if (!validMonth(month) || !validAmount(limit)) return false;
   }
 
   const ids = new Set();
   for (const item of data.transactions) {
+
+    // if it is out of range or not ?
     if (!item || !Number.isSafeInteger(item.id) || item.id < 1 || ids.has(item.id)) return false;
     ids.add(item.id);
     if (item.type !== "Income" && item.type !== "Expense") return false;
