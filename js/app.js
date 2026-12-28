@@ -87,8 +87,14 @@ function readCents(id) {
 // Save the limit for the selected month.
 function saveBudget(event) {
   event.preventDefault();
+
+  // make a copy of the budget object
   const budgets = { ...data.budgets };
+
+  // it saves the budget with the key of month variable
   budgets[month] = readCents("limit");
+
+  // it saves the budget in our data object and call the render function
   if (save({ transactions: data.transactions, budgets })) render();
 }
 

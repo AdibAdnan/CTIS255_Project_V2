@@ -61,7 +61,7 @@ function showBudget(month, spent) {
   }
 }
 
-// Calculate each category's share and sort largest first.
+// Calculate each category's share (percentage) and sort largest first.
 function categoryShares(totals) {
   const shares = [];
   for (const [name, amount] of Object.entries(totals.byCategory)) {
@@ -167,15 +167,24 @@ function showReport(year) {
   showReportSummary(annual);
   get("average").textContent = money(annual.expenses / 12);
 
+  // Stores the calculated financial information for all twelve months
   const months = [];
+
+  // 	Stores the month with the highest expenses. import for highest speidng month card
   let peak = null;
+
+  // Stores the largest monthly income or expense value for the chart. important for bar chart
   let scale = 0;
+
+  // loop through all month. get calulateTootal for each month ans stores them to months variable
   for (let i = 0; i < 12; i++) {
     const period = year + "-" + String(i + 1).padStart(2, "0");
     const month = calculateTotals(transactionsFor(period));
     month.name = monthNames[i];
     months.push(month);
     if (!peak || month.expenses > peak.expenses) peak = month;
+
+    // we find the larget value from current month's income, expense and largetst finacial value. 
     scale = Math.max(scale, month.income, month.expenses);
   }
 
@@ -190,7 +199,11 @@ function showMonths(months, scale) {
   const hint = "Hover over a month or focus it with Tab to see income, expenses, and net balance.";
   get("chartNote").textContent = hint;
   get("scale").textContent = "Scale: $0.00 to " + money(scale);
+
+  // stores the HTML for the monthly financial table.
   let rows = "";
+
+  // stores the HTML for the bar chart.
   let bars = "";
   for (const month of months) {
     rows += `
